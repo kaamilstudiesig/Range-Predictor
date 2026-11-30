@@ -1,0 +1,101 @@
+[
+ {
+  "strategy": "plain top-10% conf | 2022-2023",
+  "n_days": 501,
+  "days_traded": 108,
+  "trades": 1447,
+  "hit": 0.5515,
+  "ann_ret": 0.045,
+  "sharpe": 0.33,
+  "t_stat": 0.46,
+  "total_ret": 0.0732
+ },
+ {
+  "strategy": "plain top-30% conf | 2022-2023",
+  "n_days": 501,
+  "days_traded": 326,
+  "trades": 4015,
+  "hit": 0.522,
+  "ann_ret": -0.1582,
+  "sharpe": -0.74,
+  "t_stat": -1.04,
+  "total_ret": -0.3027
+ },
+ {
+  "strategy": "meta-labelled + Kelly | 2022-2023",
+  "n_days": 501,
+  "days_traded": 246,
+  "trades": 1908,
+  "hit": 0.5168,
+  "ann_ret": -0.0529,
+  "sharpe": -0.32,
+  "t_stat": -0.45,
+  "total_ret": -0.1239
+ },
+ {
+  "strategy": "plain top-10% conf | 2026-05+ (Alpaca news)",
+  "n_days": 146,
+  "days_traded": 6,
+  "trades": 45,
+  "hit": 0.4667,
+  "ann_ret": 0.3124,
+  "sharpe": 1.74,
+  "t_stat": 1.33,
+  "total_ret": 0.188
+ },
+ {
+  "strategy": "plain top-30% conf | 2026-05+ (Alpaca news)",
+  "n_days": 146,
+  "days_traded": 37,
+  "trades": 388,
+  "hit": 0.4897,
+  "ann_ret": 0.0859,
+  "sharpe": 0.47,
+  "t_stat": 0.36,
+  "total_ret": 0.041
+ },
+ {
+  "strategy": "meta-labelled + Kelly | 2026-05+ (Alpaca news)",
+  "n_days": 146,
+  "days_traded": 25,
+  "trades": 248,
+  "hit": 0.4476,
+  "ann_ret": -0.0116,
+  "sharpe": -0.15,
+  "t_stat": -0.12,
+  "total_ret": -0.0083
+ },
+ {
+  "strategy": "plain top-10% conf | 2024-2026-04 (no news)",
+  "n_days": 584,
+  "days_traded": 24,
+  "trades": 433,
+  "hit": 0.5058,
+  "ann_ret": 0.0165,
+  "sharpe": 0.28,
+  "t_stat": 0.43,
+  "total_ret": 0.035
+ },
+ {
+  "strategy": "plain top-30% conf | 2024-2026-04 (no news)",
+  "n_days": 584,
+  "days_traded": 126,
+  "trades": 1714,
+  "hit": 0.5303,
+  "ann_ret": 0.0889,
+  "sharpe": 0.61,
+  "t_stat": 0.93,
+  "total_ret": 0.1991
+ },
+ {
+  "strategy": "meta-labelled + Kelly | 2024-2026-04 (no news)",
+  "n_days": 584,
+  "days_traded": 79,
+  "trades": 1016,
+  "hit": 0.5394,
+  "ann_ret": 0.0669,
+  "sharpe": 0.73,
+  "t_stat": 1.11,
+  "total_ret": 0.157
+ }
+]

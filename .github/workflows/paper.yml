@@ -1,0 +1,50 @@
+name: paper-trading
+on:
+  schedule:
+    - cron: "55 12 * * 1-5"   # pre-open: predict + market-on-open entries (07:55 ET winter / 08:55 ET summer)
+    - cron: "30 19 * * 1-5"   # afternoon: market-on-close exits (14:30 / 15:30 ET)
+    - cron: "45 21 * * 1-5"   # after close: reconcile fills + dashboard snapshot
+  workflow_dispatch:
+    inputs:
+      step: { description: "enter | exit | report", required: true, default: report }
+permissions:
+  contents: write
+concurrency: { group: paper, cancel-in-progress: false }
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+      LIVE_SCHEDULER: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - name: Pick step from the clock (or manual input)
+        id: pick
+        run: |
+          if [ -n "${{ github.event.inputs.step }}" ]; then echo "step=${{ github.event.inputs.step }}" >> $GITHUB_OUTPUT; exit 0; fi
+          H=$(date -u +%H)
+          if [ "$H" -lt 15 ]; then echo "step=enter" >> $GITHUB_OUTPUT
+          elif [ "$H" -lt 21 ]; then echo "step=exit" >> $GITHUB_OUTPUT
+          else echo "step=report" >> $GITHUB_OUTPUT; fi
+      - name: Install (only the enter step needs the full model stack)
+        run: |
+          if [ "${{ steps.pick.outputs.step }}" = "enter" ]; then pip install -r requirements.txt; else pip install pandas pyarrow requests; fi
+      - name: Fresh predictions for today (enter only)
+        if: steps.pick.outputs.step == 'enter'
+        run: python -m backend.export_static --daily
+      - run: python -m pipeline.paper ${{ steps.pick.outputs.step }}
+      - run: python -m pipeline.paper report
+        if: steps.pick.outputs.step != 'report'
+        continue-on-error: true
+      - name: Commit log + snapshot
+        run: |
+          git config user.name "range-predictor-bot"
+          git config user.email "range-predictor-bot@users.noreply.github.com"
+          git pull --rebase --autostash || true
+          git add -A data/live frontend/public/snapshot models
+          git diff --cached --quiet || git commit -m "paper: ${{ steps.pick.outputs.step }} $(date -u +%F)"
+          git push
