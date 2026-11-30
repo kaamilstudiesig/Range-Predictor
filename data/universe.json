@@ -1,0 +1,182 @@
+[
+ {
+  "ticker": "INTC",
+  "name": "Intel Corp.",
+  "sector": "Information Technology",
+  "n_headlines": 8527
+ },
+ {
+  "ticker": "AMD",
+  "name": "Advanced Micro Devices",
+  "sector": "Information Technology",
+  "n_headlines": 7387
+ },
+ {
+  "ticker": "T",
+  "name": "AT&T Inc.",
+  "sector": "Communication Services",
+  "n_headlines": 7075
+ },
+ {
+  "ticker": "DIS",
+  "name": "Walt Disney Co.",
+  "sector": "Communication Services",
+  "n_headlines": 8578
+ },
+ {
+  "ticker": "NKE",
+  "name": "Nike Inc.",
+  "sector": "Consumer Discretionary",
+  "n_headlines": 4439
+ },
+ {
+  "ticker": "TSLA",
+  "name": "Tesla Inc.",
+  "sector": "Consumer Discretionary",
+  "n_headlines": 8420
+ },
+ {
+  "ticker": "KO",
+  "name": "Coca-Cola Co.",
+  "sector": "Consumer Staples",
+  "n_headlines": 4554
+ },
+ {
+  "ticker": "COST",
+  "name": "Costco Wholesale",
+  "sector": "Consumer Staples",
+  "n_headlines": 4350
+ },
+ {
+  "ticker": "GS",
+  "name": "Goldman Sachs",
+  "sector": "Financials",
+  "n_headlines": 6781
+ },
+ {
+  "ticker": "V",
+  "name": "Visa Inc.",
+  "sector": "Financials",
+  "n_headlines": 4420
+ },
+ {
+  "ticker": "MRK",
+  "name": "Merck & Co.",
+  "sector": "Health Care",
+  "n_headlines": 4655
+ },
+ {
+  "ticker": "CVX",
+  "name": "Chevron Corp.",
+  "sector": "Energy",
+  "n_headlines": 7222
+ },
+ {
+  "ticker": "COP",
+  "name": "ConocoPhillips",
+  "sector": "Energy",
+  "n_headlines": 2862
+ },
+ {
+  "ticker": "GE",
+  "name": "General Electric",
+  "sector": "Industrials",
+  "n_headlines": 4607
+ },
+ {
+  "ticker": "BA",
+  "name": "Boeing Co.",
+  "sector": "Industrials",
+  "n_headlines": 5861
+ },
+ {
+  "ticker": "NEM",
+  "name": "Newmont Corp.",
+  "sector": "Materials",
+  "n_headlines": 1448
+ },
+ {
+  "ticker": "NEE",
+  "name": "NextEra Energy",
+  "sector": "Utilities",
+  "n_headlines": 2881
+ },
+ {
+  "ticker": "DUK",
+  "name": "Duke Energy",
+  "sector": "Utilities",
+  "n_headlines": 1507
+ },
+ {
+  "ticker": "AMT",
+  "name": "American Tower",
+  "sector": "Real Estate",
+  "n_headlines": 2244
+ },
+ {
+  "ticker": "O",
+  "name": "Realty Income",
+  "sector": "Real Estate",
+  "n_headlines": 1748
+ },
+ {
+  "ticker": "WMT",
+  "name": "Walmart Inc.",
+  "sector": "Consumer Staples",
+  "n_headlines": 8436
+ },
+ {
+  "ticker": "AAPL",
+  "name": "Apple Inc.",
+  "sector": "Information Technology",
+  "n_headlines": 8669
+ },
+ {
+  "ticker": "NVDA",
+  "name": "NVIDIA Corp.",
+  "sector": "Information Technology",
+  "n_headlines": 8571
+ },
+ {
+  "ticker": "MSFT",
+  "name": "Microsoft Corp.",
+  "sector": "Information Technology",
+  "n_headlines": 8516
+ },
+ {
+  "ticker": "CAT",
+  "name": "Caterpillar Inc.",
+  "sector": "Industrials",
+  "n_headlines": 3244
+ },
+ {
+  "ticker": "OXY",
+  "name": "Occidental Petroleum",
+  "sector": "Energy",
+  "n_headlines": 3152
+ },
+ {
+  "ticker": "XOM",
+  "name": "Exxon Mobil",
+  "sector": "Energy",
+  "n_headlines": 6562
+ },
+ {
+  "ticker": "UPS",
+  "name": "United Parcel Service",
+  "sector": "Industrials",
+  "n_headlines": 2516
+ },
+ {
+  "ticker": "AMZN",
+  "name": "Amazon.com Inc.",
+  "sector": "Consumer Discretionary",
+  "n_headlines": 4670
+ },
+ {
+  "ticker": "SO",
+  "name": "Southern Co.",
+  "sector": "Utilities",
+  "n_headlines": 1080
+ }
+]
