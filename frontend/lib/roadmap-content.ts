@@ -25,6 +25,7 @@ export const roadmap = {
     { test: "Crypto trend (untouched 2022+ holdout)", result: "Sharpe 1.86 in dev → 0.27; drawdown −31% vs −70% buy & hold", verdict: "risk control, not alpha" },
     { test: "NIFTY 50 momentum / reversal", result: "0.60 / 0.49 vs index 1.05", verdict: "fail" },
     { test: "Independent bets: market-neutral, stock-specific news book (105 stocks)", result: "3,000–4,200 effective bets/yr (ρ ≈ 0) but rank IC ≈ 0; Sharpe −3.7 to −5.6 after daily costs", verdict: "fail" },
+    { test: "Final pre-registered composite: 5 signals IC-weighted on 2018–2021, weekly market-neutral", result: "Gross Sharpe 1.00 in-sample → 0.21 / 0.67 / 0.26 unseen; net −0.58 / −0.02 / −0.44 after ~6%/yr costs", verdict: "fail" },
   ],
 
   law: {

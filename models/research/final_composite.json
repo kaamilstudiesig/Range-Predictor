@@ -1,0 +1,57 @@
+{
+ "verdict": "fail",
+ "weights": {
+  "earn_surprise_20d": 0.013053207070480827,
+  "sent_sum_5d": -0.013120267395531179,
+  "cat_analyst_5d": -0.014487783593085847,
+  "vol_20": 0.012124768838074085,
+  "ret_5": 0.016954530591027292
+ },
+ "rows": [
+  {
+   "period": "2018-06..2021 (dev, in-sample)",
+   "n_days": 904,
+   "gross_sharpe": 1.0,
+   "net_ann_ret": 0.0309,
+   "net_sharpe": 0.36,
+   "t_stat": 0.67,
+   "total_ret": 0.1021,
+   "max_dd": -0.1943,
+   "ann_turnover_cost": 0.0554
+  },
+  {
+   "period": "2022-2023 (test)",
+   "n_days": 501,
+   "gross_sharpe": 0.21,
+   "net_ann_ret": -0.0397,
+   "net_sharpe": -0.58,
+   "t_stat": -0.82,
+   "total_ret": -0.0802,
+   "max_dd": -0.111,
+   "ann_turnover_cost": 0.0541
+  },
+  {
+   "period": "2024..2026-04 (unseen, no news)",
+   "n_days": 584,
+   "gross_sharpe": 0.67,
+   "net_ann_ret": -0.002,
+   "net_sharpe": -0.02,
+   "t_stat": -0.03,
+   "total_ret": -0.0154,
+   "max_dd": -0.1287,
+   "ann_turnover_cost": 0.0669
+  },
+  {
+   "period": "2026-05+ (unseen, Alpaca news)",
+   "n_days": 147,
+   "gross_sharpe": 0.26,
+   "net_ann_ret": -0.0425,
+   "net_sharpe": -0.44,
+   "t_stat": -0.34,
+   "total_ret": -0.0271,
+   "max_dd": -0.0797,
+   "ann_turnover_cost": 0.0678
+  }
+ ],
+ "rule": "IC-weighted composite (weights from 2018-2021), weekly, top/bottom 20%, 10bp/side"
+}
