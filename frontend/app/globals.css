@@ -130,6 +130,11 @@ main { min-width: 0; width: 100%; max-width: 1530px; margin-inline: auto; paddin
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+@media (max-width: 400px) {
+  .navigation { column-gap: 0; padding-inline: 0; }
+  .navigation a { font-size: .625rem; }
+  .navigation a:focus-visible { outline-offset: -2px; }
+}
 .candle-caption { font-size: .8125rem; min-height: 2.3em; }
 .replay-controls input[type="number"] { width: 120px; }
 .replay-controls + .notice { margin-top: 14px; }

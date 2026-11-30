@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BarChart3, CandlestickChart, GitBranch, LayoutDashboard, Menu, Radio, RotateCcw, TrendingUp, Wallet } from "lucide-react";
+import { Activity, BarChart3, CandlestickChart, GitBranch, LayoutDashboard, Menu, Radio, RotateCcw, Route, TrendingUp, Wallet } from "lucide-react";
 import { api, isMock, isStatic } from "@/lib/api";
 import { useRequest, useToday } from "./shared";
 
@@ -29,6 +29,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: "/strategy", label: "Strategy", Icon: TrendingUp },
     { href: "/paper", label: "Paper trading", Icon: Wallet },
     { href: "/pipeline", label: "Pipeline", Icon: GitBranch },
+    { href: "/roadmap", label: "Roadmap", Icon: Route },
   ];
   const navigation = (onSelect?: () => void) => links.map(({ href, label, Icon }) => {
     const active = path === href;
