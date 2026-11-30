@@ -1,0 +1,152 @@
+[
+ {
+  "strategy": "price_news | strong-days SPY L/S | 2023",
+  "n_days": 250,
+  "active_days": 4,
+  "ann_ret": 0.0108,
+  "sharpe": 0.51,
+  "t_stat": 0.51,
+  "total_ret": 0.0105,
+  "max_dd": -0.0127
+ },
+ {
+  "strategy": "price_news | continuous SPY | 2023",
+  "n_days": 250,
+  "active_days": 250,
+  "ann_ret": 0.0406,
+  "sharpe": 0.96,
+  "t_stat": 0.95,
+  "total_ret": 0.0401,
+  "max_dd": -0.0327
+ },
+ {
+  "strategy": "SPY buy & hold | 2023",
+  "n_days": 250,
+  "active_days": 249,
+  "ann_ret": 0.2416,
+  "sharpe": 1.85,
+  "t_stat": 1.84,
+  "total_ret": 0.26,
+  "max_dd": -0.0997
+ },
+ {
+  "strategy": "price_news | strong-days SPY L/S | 2024-2026-04 (no news)",
+  "n_days": 584,
+  "active_days": 14,
+  "ann_ret": 0.0219,
+  "sharpe": 0.5,
+  "t_stat": 0.76,
+  "total_ret": 0.0496,
+  "max_dd": -0.0365
+ },
+ {
+  "strategy": "price_news | continuous SPY | 2024-2026-04 (no news)",
+  "n_days": 584,
+  "active_days": 584,
+  "ann_ret": 0.0382,
+  "sharpe": 0.55,
+  "t_stat": 0.84,
+  "total_ret": 0.0865,
+  "max_dd": -0.1144
+ },
+ {
+  "strategy": "SPY buy & hold | 2024-2026-04 (no news)",
+  "n_days": 584,
+  "active_days": 584,
+  "ann_ret": 0.2066,
+  "sharpe": 1.29,
+  "t_stat": 1.96,
+  "total_ret": 0.5667,
+  "max_dd": -0.1876
+ },
+ {
+  "strategy": "price_news | strong-days SPY L/S | 2026-05+ (Alpaca news)",
+  "n_days": 146,
+  "active_days": 2,
+  "ann_ret": 0.0862,
+  "sharpe": 1.42,
+  "t_stat": 1.08,
+  "total_ret": 0.0501,
+  "max_dd": 0.0
+ },
+ {
+  "strategy": "price_news | continuous SPY | 2026-05+ (Alpaca news)",
+  "n_days": 146,
+  "active_days": 146,
+  "ann_ret": 0.0291,
+  "sharpe": 0.36,
+  "t_stat": 0.28,
+  "total_ret": 0.0152,
+  "max_dd": -0.0453
+ },
+ {
+  "strategy": "SPY buy & hold | 2026-05+ (Alpaca news)",
+  "n_days": 146,
+  "active_days": 146,
+  "ann_ret": 0.0552,
+  "sharpe": 0.34,
+  "t_stat": 0.26,
+  "total_ret": 0.0246,
+  "max_dd": -0.1146
+ },
+ {
+  "strategy": "price | strong-days SPY L/S | 2023",
+  "n_days": 250,
+  "active_days": 5,
+  "ann_ret": 0.0095,
+  "sharpe": 0.54,
+  "t_stat": 0.53,
+  "total_ret": 0.0093,
+  "max_dd": -0.0127
+ },
+ {
+  "strategy": "price | continuous SPY | 2023",
+  "n_days": 250,
+  "active_days": 250,
+  "ann_ret": 0.0574,
+  "sharpe": 1.36,
+  "t_stat": 1.36,
+  "total_ret": 0.0576,
+  "max_dd": -0.0287
+ },
+ {
+  "strategy": "price | strong-days SPY L/S | 2024-2026-04 (no news)",
+  "n_days": 584,
+  "active_days": 12,
+  "ann_ret": 0.0705,
+  "sharpe": 0.87,
+  "t_stat": 1.33,
+  "total_ret": 0.169,
+  "max_dd": -0.0365
+ },
+ {
+  "strategy": "price | continuous SPY | 2024-2026-04 (no news)",
+  "n_days": 584,
+  "active_days": 584,
+  "ann_ret": 0.0536,
+  "sharpe": 0.62,
+  "t_stat": 0.94,
+  "total_ret": 0.1228,
+  "max_dd": -0.104
+ },
+ {
+  "strategy": "price | strong-days SPY L/S | 2026-05+ (Alpaca news)",
+  "n_days": 146,
+  "active_days": 2,
+  "ann_ret": 0.0862,
+  "sharpe": 1.42,
+  "t_stat": 1.08,
+  "total_ret": 0.0501,
+  "max_dd": 0.0
+ },
+ {
+  "strategy": "price | continuous SPY | 2026-05+ (Alpaca news)",
+  "n_days": 146,
+  "active_days": 146,
+  "ann_ret": 0.0648,
+  "sharpe": 0.88,
+  "t_stat": 0.67,
+  "total_ret": 0.0366,
+  "max_dd": -0.0274
+ }
+]

@@ -100,7 +100,9 @@ def _news107_notes() -> list[str]:
             "More stocks did not add independent trading days: confident calls cluster on market-wide stress days "
             "(VIX/macro moves), so the signal behaves like market timing, not stock-specific news.",
             "Distilled FinBERT labels (Kaggle, 80% agreement with the Qwen teacher) improved 2022 (Sharpe 1.66 vs 0.11) "
-            "but not 2023 (0.80 vs 1.43)."]
+            "but not 2023 (0.80 vs 1.43).",
+            "SPY timing from the averaged stock calls: small but consistently positive (price-only continuous: Sharpe "
+            "1.36 / 0.62 / 0.88 in 2023 / 2024-Apr 2026 / May-Nov 2026), never t > 2 and well below buy-and-hold returns."]
 
 
 def strategy_block() -> dict | None:
