@@ -1,0 +1,50 @@
+{
+ "verdict": "fail",
+ "rows": [
+  {
+   "strategy": "market-neutral news book | 2022 (reference)",
+   "n_days": 251,
+   "ann_ret": -0.4382,
+   "sharpe": -3.76,
+   "t_stat": -3.76,
+   "total_ret": -0.3583,
+   "max_dd": -0.3669,
+   "avg_pairwise_corr": -0.003,
+   "trades_per_day": 12.0,
+   "effective_bets_per_day": 12.0,
+   "days_traded": 251,
+   "effective_bets_per_year": 3024,
+   "rank_ic": 0.0051
+  },
+  {
+   "strategy": "market-neutral news book | 2023 (test)",
+   "n_days": 246,
+   "ann_ret": -0.4983,
+   "sharpe": -5.61,
+   "t_stat": -5.54,
+   "total_ret": -0.3878,
+   "max_dd": -0.3899,
+   "avg_pairwise_corr": -0.006,
+   "trades_per_day": 12.9,
+   "effective_bets_per_day": 12.9,
+   "days_traded": 246,
+   "effective_bets_per_year": 3195,
+   "rank_ic": -0.0047
+  },
+  {
+   "strategy": "market-neutral news book | 2026-05+ (unseen)",
+   "n_days": 147,
+   "ann_ret": -0.4952,
+   "sharpe": -3.69,
+   "t_stat": -2.82,
+   "total_ret": -0.255,
+   "max_dd": -0.2927,
+   "avg_pairwise_corr": 0.01,
+   "trades_per_day": 19.7,
+   "effective_bets_per_day": 16.6,
+   "days_traded": 147,
+   "effective_bets_per_year": 4218,
+   "rank_ic": -0.0056
+  }
+ ]
+}

@@ -24,6 +24,7 @@ export const roadmap = {
     { test: "SPY timing from averaged calls", result: "Sharpe 1.36 / 0.62 / 0.88 across three periods", verdict: "positive, below bar" },
     { test: "Crypto trend (untouched 2022+ holdout)", result: "Sharpe 1.86 in dev → 0.27; drawdown −31% vs −70% buy & hold", verdict: "risk control, not alpha" },
     { test: "NIFTY 50 momentum / reversal", result: "0.60 / 0.49 vs index 1.05", verdict: "fail" },
+    { test: "Independent bets: market-neutral, stock-specific news book (105 stocks)", result: "3,000–4,200 effective bets/yr (ρ ≈ 0) but rank IC ≈ 0; Sharpe −3.7 to −5.6 after daily costs", verdict: "fail" },
   ],
 
   law: {
@@ -34,7 +35,7 @@ export const roadmap = {
       { who: "Typical systematic equity fund", ic: "≈ 0.02", breadth: "≈ 10,000", sharpe: "≈ 2.0" },
       { who: "High-frequency market maker", ic: "≈ 0.01", breadth: "millions", sharpe: "5–10+" },
     ],
-    takeaway: "Professionals are not much better per bet. They make 100–1,000× more independent bets, at near-zero cost.",
+    takeaway: "Professionals are not much better per bet. They make 100–1,000× more independent bets, at near-zero cost. Our own test shows the other half: we raised breadth 200× (≈15 → ≈4,000 independent bets/yr), but with skill per bet ≈ 0, Sharpe stays ≈ 0 × √4,000 = 0, and daily costs push it negative. Breadth multiplies skill; it cannot create it.",
   },
 
   blockers: [
