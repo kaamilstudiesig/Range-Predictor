@@ -64,6 +64,17 @@ export type Strategy = {
   notes: string[];
   periods: { dev?: StrategyPeriod; holdout?: StrategyPeriod };
 };
+export type PaperTrade = {
+  date: string; ticker: string; side: "long" | "short";
+  entry: number; exit: number; qty: number; pnl: number; ret: number;
+};
+export type Paper = {
+  asof: string; equity: number; cash: number; n_trades: number; hit: number | null; total_pnl: number;
+  positions: { ticker: string; qty: number; unrealized_pl: number }[];
+  trades: PaperTrade[];
+  equity_curve: { date: string; equity: number }[];
+  rule: string;
+};
 export type WalkForwardRow = Prediction & { ticker: string; ret: number | null };
 
 export const isStatic = process.env.NEXT_PUBLIC_STATIC === "1";
@@ -85,10 +96,10 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   return result;
 }
 
-async function snapshot<T>(name: string): Promise<T>;
-async function snapshot<T>(name: string, optional: true): Promise<T | undefined>;
-async function snapshot<T>(name: string, optional = false): Promise<T | undefined> {
-  const response = await fetch(`/snapshot/${name}.json`, { cache: "no-store" });
+async function snapshot<T>(name: string, options?: { origin?: string; optional?: false }): Promise<T>;
+async function snapshot<T>(name: string, options: { origin?: string; optional: true }): Promise<T | undefined>;
+async function snapshot<T>(name: string, { origin = "", optional = false } = {}): Promise<T | undefined> {
+  const response = await fetch(`${origin}/snapshot/${name}.json`, { cache: "no-store" });
   if (optional && response.status === 404) return undefined;
   if (!response.ok) throw new Error(`Snapshot ${name}.json could not be loaded (${response.status}).`);
   const result = await response.json();
@@ -175,7 +186,8 @@ export const api = {
     return result;
   },
   versions: () => isStatic ? snapshot<ModelVersion[]>("versions") : request<ModelVersion[]>("/models/versions"),
-  strategy: () => isMock ? Promise.resolve(mock.strategy) : snapshot<Strategy>("strategy", true),
+  strategy: () => isMock ? Promise.resolve(mock.strategy) : snapshot<Strategy>("strategy", { optional: true }),
+  paper: () => isMock ? Promise.resolve(mock.paper) : snapshot<Paper>("paper", { origin: isStatic ? "" : base }),
   runLive: async (job: LiveJob) => {
     if (isStatic) throw new Error("Runs daily via GitHub Actions");
     return request<LiveResult>(`/live/run/${job}`, {});

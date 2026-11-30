@@ -1,4 +1,4 @@
-import type { Bit, Health, History, Metrics, Model, News, ReplayConfig, ReplayEvent, ReplayState, Strategy, Ticker, Today } from "./api";
+import type { Bit, Health, History, Metrics, Model, News, Paper, ReplayConfig, ReplayEvent, ReplayState, Strategy, Ticker, Today } from "./api";
 
 export const health: Health = { ok: true, models: ["price", "price_news"], news_model: "finbert_cat", data_through: "2025-11-28" };
 
@@ -94,6 +94,28 @@ export const strategy: Strategy = {
       ],
     },
   },
+};
+
+export const paper: Paper = {
+  asof: "2025-11-28T19:00+00:00",
+  equity: 100052,
+  cash: 98665,
+  n_trades: 3,
+  hit: 2 / 3,
+  total_pnl: 40,
+  positions: [{ ticker: "NVDA", qty: 10, unrealized_pl: 12 }],
+  trades: [
+    { date: "2025-11-25", ticker: "AAPL", side: "long", entry: 230, exit: 232.5, qty: 20, pnl: 50, ret: .01087 },
+    { date: "2025-11-26", ticker: "NVDA", side: "short", entry: 135, exit: 137.5, qty: 16, pnl: -40, ret: -.01852 },
+    { date: "2025-11-28", ticker: "MSFT", side: "long", entry: 420, exit: 423, qty: 10, pnl: 30, ret: .00714 },
+  ],
+  equity_curve: [
+    { date: "2025-11-24", equity: 100000 },
+    { date: "2025-11-25", equity: 100050 },
+    { date: "2025-11-26", equity: 100010 },
+    { date: "2025-11-28", equity: 100052 },
+  ],
+  rule: "High-confidence calls only (threshold fixed on 2021-2022); enter at next open, exit at close; paper money.",
 };
 
 export function history(ticker: string, start: string, end: string, model: Model): History {
