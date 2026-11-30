@@ -9,7 +9,8 @@
    "t_stat": 1.09,
    "max_dd": -0.245,
    "hit": 0.525,
-   "total_ret": 0.329
+   "total_ret": 0.329,
+   "start": "2021-01-01"
   },
   {
    "strategy": "rank_next | LS decile hold1",
@@ -20,7 +21,8 @@
    "t_stat": -1.46,
    "max_dd": -0.2629,
    "hit": 0.478,
-   "total_ret": -0.2592
+   "total_ret": -0.2592,
+   "start": "2021-01-01"
   },
   {
    "strategy": "rank_next | LS decile hold5",
@@ -31,7 +33,8 @@
    "t_stat": -1.32,
    "max_dd": -0.189,
    "hit": 0.485,
-   "total_ret": -0.169
+   "total_ret": -0.169,
+   "start": "2021-01-01"
   },
   {
    "strategy": "rank_next | LS quintile hold5",
@@ -42,10 +45,11 @@
    "t_stat": -1.38,
    "max_dd": -0.1377,
    "hit": 0.477,
-   "total_ret": -0.1326
+   "total_ret": -0.1326,
+   "start": "2021-01-01"
   },
   {
-   "strategy": "rank_next | range TB thr=0.033",
+   "strategy": "rank_next | range TB",
    "n_days": 753,
    "ann_ret": -0.0381,
    "ann_vol": 0.0895,
@@ -54,12 +58,7 @@
    "max_dd": -0.2195,
    "hit": 0.421,
    "total_ret": -0.1183,
-   "avg_trades_per_day": 4.84
-  },
-  {
-   "strategy": "rank_next | rank IC",
-   "ic": 0.0113,
-   "ic_t": 1.5
+   "start": "2021-01-01"
   },
   {
    "strategy": "resid5 | LS decile hold1",
@@ -70,7 +69,8 @@
    "t_stat": 0.14,
    "max_dd": -0.2046,
    "hit": 0.483,
-   "total_ret": 0.0081
+   "total_ret": 0.0081,
+   "start": "2021-01-01"
   },
   {
    "strategy": "resid5 | LS decile hold5",
@@ -81,7 +81,8 @@
    "t_stat": 0.35,
    "max_dd": -0.1401,
    "hit": 0.478,
-   "total_ret": 0.0465
+   "total_ret": 0.0465,
+   "start": "2021-01-01"
   },
   {
    "strategy": "resid5 | LS quintile hold5",
@@ -92,10 +93,11 @@
    "t_stat": 0.07,
    "max_dd": -0.1381,
    "hit": 0.489,
-   "total_ret": 0.0004
+   "total_ret": 0.0004,
+   "start": "2021-01-01"
   },
   {
-   "strategy": "resid5 | range TB thr=0.007",
+   "strategy": "resid5 | range TB",
    "n_days": 753,
    "ann_ret": -0.1303,
    "ann_vol": 0.12,
@@ -104,12 +106,7 @@
    "max_dd": -0.5383,
    "hit": 0.457,
    "total_ret": -0.3371,
-   "avg_trades_per_day": 4.12
-  },
-  {
-   "strategy": "resid5 | rank IC",
-   "ic": 0.0035,
-   "ic_t": 0.44
+   "start": "2021-01-01"
   },
   {
    "strategy": "tb_clf | LS decile hold1",
@@ -120,7 +117,8 @@
    "t_stat": -1.89,
    "max_dd": -0.3324,
    "hit": 0.473,
-   "total_ret": -0.2257
+   "total_ret": -0.2257,
+   "start": "2021-01-01"
   },
   {
    "strategy": "tb_clf | LS decile hold5",
@@ -131,7 +129,8 @@
    "t_stat": -0.93,
    "max_dd": -0.2362,
    "hit": 0.495,
-   "total_ret": -0.1099
+   "total_ret": -0.1099,
+   "start": "2021-01-01"
   },
   {
    "strategy": "tb_clf | LS quintile hold5",
@@ -142,10 +141,11 @@
    "t_stat": -1.8,
    "max_dd": -0.2203,
    "hit": 0.478,
-   "total_ret": -0.1789
+   "total_ret": -0.1789,
+   "start": "2021-01-01"
   },
   {
-   "strategy": "tb_clf | range TB thr=0.330",
+   "strategy": "tb_clf | range TB",
    "n_days": 753,
    "ann_ret": -0.1576,
    "ann_vol": 0.0813,
@@ -154,12 +154,7 @@
    "max_dd": -0.4094,
    "hit": 0.405,
    "total_ret": -0.3818,
-   "avg_trades_per_day": 4.46
-  },
-  {
-   "strategy": "tb_clf | rank IC",
-   "ic": 0.0001,
-   "ic_t": 0.01
+   "start": "2021-01-01"
   }
  ]
 }

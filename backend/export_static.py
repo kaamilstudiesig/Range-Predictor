@@ -53,7 +53,45 @@ def confidence_block() -> dict | None:
             "all_calls_accuracy": round(float(test["correct"].mean()), 4)}
 
 
+def alpaca_strategy_block() -> dict | None:
+    """Headline result: high-confidence news calls, threshold fixed on 2021-2022, tested on 2023 and on the
+    unseen May-Nov 2026 window (Alpaca news)."""
+    rdir = MODELS / "research"
+    vp = rdir / "alpaca_verdict.json"
+    if not vp.exists():
+        return None
+    v = json.loads(vp.read_text())
+    px = pd.read_parquet(Path(__file__).resolve().parent.parent / "data" / "prices.parquet")
+    spy = px[px["ticker"] == "SPY"].assign(date=lambda d: pd.to_datetime(d["date"])).set_index("date")["close"].pct_change()
+    periods = {}
+    for key, tag in (("dev", "2023 (test)"), ("holdout", "holdout")):
+        rows = [r for r in v["rows"] if tag in r["strategy"]]
+        eqp = rdir / f"alpaca_equity_{'test' if key == 'dev' else 'holdout'}.parquet"
+        equity = []
+        if eqp.exists():
+            e = pd.read_parquet(eqp)
+            sp = (1 + spy.reindex(e.index).fillna(0)).cumprod()
+            equity = [{"date": str(d.date()), "strategy": round(float(r), 5), "spy": round(float(sp.loc[d]), 5)}
+                      for d, r in e["strategy"].items()]
+        periods[key] = {"start": equity[0]["date"] if equity else None, "end": equity[-1]["date"] if equity else None,
+                        "rows": rows, "equity": equity}
+    h = v["holdout"]
+    return {"asof": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+            "pass_bar": {"sharpe": 1, "t_stat": 2, "cost_bp_per_side": 5},
+            "chosen": h["strategy"], "verdict": v["verdict"],
+            "notes": [v["rule"] + ".",
+                      "Development tab = 2023 test year (same fixed rule); Holdout tab = May-Nov 2026, never used for any choice.",
+                      f"Holdout traded on {h['days_traded']} of {h['n_days']} days ({h['trades']} trades): too few independent "
+                      "days for statistical significance; the profit comes from a handful of days.",
+                      "Price-only quant/candle strategies on 107 large caps showed no edge after costs (research harness).",
+                      "News source differs between training (Nasdaq.com via FNSPID) and holdout (Alpaca/fiscal.ai)."],
+            "periods": periods}
+
+
 def strategy_block() -> dict | None:
+    a = alpaca_strategy_block()
+    if a:
+        return a
     rdir = MODELS / "research"
     rep = next((rdir / f for f in ("report_final.json", "report_dev.json") if (rdir / f).exists()), None)
     sel = rdir / "selected.json"

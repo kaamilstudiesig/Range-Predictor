@@ -1,0 +1,82 @@
+{
+ "verdict": "fail",
+ "holdout": {
+  "strategy": "price_news | conf>=0.149 | 2026-05+ (holdout, Alpaca news)",
+  "n_days": 146,
+  "days_traded": 6,
+  "trades": 45,
+  "hit": 0.4889,
+  "avg_trade_bp": 171.5,
+  "ann_ret": 0.3124,
+  "sharpe": 1.74,
+  "t_stat": 1.33,
+  "total_ret": 0.188,
+  "max_dd": -0.0061,
+  "all_calls_acc": 0.4932,
+  "always_up": 0.5034
+ },
+ "rows": [
+  {
+   "strategy": "price | conf>=0.147 | 2023 (test)",
+   "n_days": 250,
+   "days_traded": 15,
+   "trades": 309,
+   "hit": 0.6505,
+   "avg_trade_bp": 44.2,
+   "ann_ret": -0.0021,
+   "sharpe": -0.05,
+   "t_stat": -0.05,
+   "total_ret": -0.003,
+   "max_dd": -0.046,
+   "all_calls_acc": 0.5097,
+   "always_up": 0.5216
+  },
+  {
+   "strategy": "price | conf>=0.147 | 2026-05+ (holdout, Alpaca news)",
+   "n_days": 146,
+   "days_traded": 5,
+   "trades": 66,
+   "hit": 0.5455,
+   "avg_trade_bp": 72.7,
+   "ann_ret": 0.2244,
+   "sharpe": 1.28,
+   "t_stat": 0.98,
+   "total_ret": 0.1296,
+   "max_dd": -0.0126,
+   "all_calls_acc": 0.4922,
+   "always_up": 0.5034
+  },
+  {
+   "strategy": "price_news | conf>=0.149 | 2023 (test)",
+   "n_days": 250,
+   "days_traded": 23,
+   "trades": 302,
+   "hit": 0.6788,
+   "avg_trade_bp": 34.6,
+   "ann_ret": 0.0688,
+   "sharpe": 1.43,
+   "t_stat": 1.43,
+   "total_ret": 0.0694,
+   "max_dd": -0.0442,
+   "all_calls_acc": 0.5135,
+   "always_up": 0.5216
+  },
+  {
+   "strategy": "price_news | conf>=0.149 | 2026-05+ (holdout, Alpaca news)",
+   "n_days": 146,
+   "days_traded": 6,
+   "trades": 45,
+   "hit": 0.4889,
+   "avg_trade_bp": 171.5,
+   "ann_ret": 0.3124,
+   "sharpe": 1.74,
+   "t_stat": 1.33,
+   "total_ret": 0.188,
+   "max_dd": -0.0061,
+   "all_calls_acc": 0.4932,
+   "always_up": 0.5034
+  }
+ ],
+ "rule": "thr = 90th pct |p-0.5| on 2021-2022 OOS preds; 1-day long/short; 10bp round trip",
+ "news_source": "Alpaca (Benzinga) headlines, pretrained topic classifier"
+}
