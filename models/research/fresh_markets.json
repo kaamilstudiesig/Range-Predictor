@@ -1,0 +1,130 @@
+{
+ "rows": [
+  {
+   "strategy": "Crypto trend-20 (vol-targeted)",
+   "period": "dev",
+   "n": 2192,
+   "ann_ret": 0.4773,
+   "sharpe": 1.86,
+   "t_stat": 4.56,
+   "total_ret": 13.4805,
+   "max_dd": -0.2421
+  },
+  {
+   "strategy": "Crypto EW buy & hold",
+   "period": "dev",
+   "n": 2192,
+   "ann_ret": 1.6766,
+   "sharpe": 1.86,
+   "t_stat": 4.55,
+   "total_ret": 1961.0725,
+   "max_dd": -0.8813
+  },
+  {
+   "strategy": "Crypto trend-20 (vol-targeted)",
+   "period": "holdout",
+   "n": 1795,
+   "ann_ret": 0.0604,
+   "sharpe": 0.27,
+   "t_stat": 0.6,
+   "total_ret": 0.1902,
+   "max_dd": -0.3108
+  },
+  {
+   "strategy": "Crypto EW buy & hold",
+   "period": "holdout",
+   "n": 1795,
+   "ann_ret": 0.076,
+   "sharpe": 0.12,
+   "t_stat": 0.27,
+   "total_ret": -0.4674,
+   "max_dd": -0.7038
+  },
+  {
+   "strategy": "Crypto trend-50 (vol-targeted)",
+   "period": "dev",
+   "n": 2192,
+   "ann_ret": 0.3079,
+   "sharpe": 1.28,
+   "t_stat": 3.13,
+   "total_ret": 4.3403,
+   "max_dd": -0.4583
+  },
+  {
+   "strategy": "Crypto trend-50 (vol-targeted)",
+   "period": "holdout",
+   "n": 1795,
+   "ann_ret": 0.056,
+   "sharpe": 0.24,
+   "t_stat": 0.54,
+   "total_ret": 0.1577,
+   "max_dd": -0.2882
+  },
+  {
+   "strategy": "NIFTY 12-1 momentum (top 10)",
+   "period": "dev",
+   "n": 1482,
+   "ann_ret": 0.26,
+   "sharpe": 1.22,
+   "t_stat": 2.95,
+   "total_ret": 3.0227,
+   "max_dd": -0.4238
+  },
+  {
+   "strategy": "NIFTY 50 EW buy & hold",
+   "period": "dev",
+   "n": 1482,
+   "ann_ret": 0.2273,
+   "sharpe": 1.28,
+   "t_stat": 3.11,
+   "total_ret": 2.4658,
+   "max_dd": -0.3737
+  },
+  {
+   "strategy": "NIFTY 12-1 momentum (top 10)",
+   "period": "holdout",
+   "n": 1212,
+   "ann_ret": 0.1053,
+   "sharpe": 0.6,
+   "t_stat": 1.32,
+   "total_ret": 0.5403,
+   "max_dd": -0.2964
+  },
+  {
+   "strategy": "NIFTY 50 EW buy & hold",
+   "period": "holdout",
+   "n": 1211,
+   "ann_ret": 0.1433,
+   "sharpe": 1.05,
+   "t_stat": 2.31,
+   "total_ret": 0.9043,
+   "max_dd": -0.1624
+  },
+  {
+   "strategy": "NIFTY 1-week reversal (10 worst)",
+   "period": "dev",
+   "n": 1482,
+   "ann_ret": 0.1791,
+   "sharpe": 0.8,
+   "t_stat": 1.94,
+   "total_ret": 1.4654,
+   "max_dd": -0.4966
+  },
+  {
+   "strategy": "NIFTY 1-week reversal (10 worst)",
+   "period": "holdout",
+   "n": 1212,
+   "ann_ret": 0.0852,
+   "sharpe": 0.49,
+   "t_stat": 1.07,
+   "total_ret": 0.4006,
+   "max_dd": -0.2517
+  }
+ ],
+ "verdicts": {
+  "Crypto trend-20 (vol-targeted)": "fail",
+  "Crypto trend-50 (vol-targeted)": "fail",
+  "NIFTY 12-1 momentum (top 10)": "fail",
+  "NIFTY 1-week reversal (10 worst)": "fail"
+ }
+}
