@@ -65,7 +65,7 @@ PINE_HEADER = """//@version=6
 // Market Signal Lab {model_version}. Generated from the saved Python XGBoost model.
 // {n_trees} trees. Input bars use the chart's adjustment setting.
 // News snapshot for {asof} ({news_source}). Other sessions use zero news features.
-indicator("Market Signal Lab {model_version}", shorttitle="MSL {model_version}", overlay=false, precision=6)
+indicator("Market Signal Lab {model_version}", shorttitle="MSL {model_version}", overlay=false, precision=6, max_labels_count=300, max_lines_count=500)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
     runtime.error("Use a daily (1D) chart")
@@ -116,6 +116,49 @@ f_rel_spy_5 = f_ret_5 - f_spy_ret_5
 
 
 
+SIGNALS = """
+// ---- BUY / SELL signals + next-day range -------------------------------------------------------
+// Signals fire only on CLOSED bars when the model is confident: |P(up) - 0.5| >= threshold.
+// Default threshold = 90th percentile of confidence on 2021-2022 walk-forward predictions (fixed in advance;
+// same rule as the paper trader). Range = close +/- k x ATR(14): the typical next-day move, NOT a forecast
+// of direction. TP/SL lines are a display aid (+/- k x ATR); the tested rule is enter next open, exit at close.
+confThr   = input.float(__THR__, "Confidence threshold |P(up)-0.5|", minval=0.0, maxval=0.5, step=0.005)
+atrLen    = input.int(14, "ATR length", minval=1)
+rangeMult = input.float(1.0, "Range / target (x ATR)", minval=0.1, step=0.25)
+showRange = input.bool(true, "Show next-day range band on price")
+atrV   = ta.atr(atrLen)
+buySig  = barstate.isconfirmed and p >= 0.5 + confThr
+sellSig = barstate.isconfirmed and p <= 0.5 - confThr
+hline(0.5 + confThr, "BUY level", color.new(color.teal, 40), hline.style_dotted)
+hline(0.5 - confThr, "SELL level", color.new(color.red, 40), hline.style_dotted)
+hiR = close + rangeMult * atrV
+loR = close - rangeMult * atrV
+pHi = plot(showRange ? hiR : na, "Range high (+ATR)", color.new(color.gray, 55), 1, force_overlay=true)
+pLo = plot(showRange ? loR : na, "Range low (-ATR)", color.new(color.gray, 55), 1, force_overlay=true)
+fill(pHi, pLo, buySig ? color.new(color.teal, 78) : sellSig ? color.new(color.red, 78) : color.new(color.gray, 93), "Next-day range")
+plotshape(buySig, "BUY", shape.triangleup, location.belowbar, color.teal, text="BUY", textcolor=color.teal, size=size.small, force_overlay=true)
+plotshape(sellSig, "SELL", shape.triangledown, location.abovebar, color.red, text="SELL", textcolor=color.red, size=size.small, force_overlay=true)
+if buySig or sellSig
+    dir = buySig ? 1 : -1
+    tpPx = close + dir * rangeMult * atrV
+    slPx = close - dir * rangeMult * atrV
+    line.new(bar_index, tpPx, bar_index + 1, tpPx, color=color.teal, width=2, force_overlay=true)
+    line.new(bar_index, slPx, bar_index + 1, slPx, color=color.red, width=2, style=line.style_dashed, force_overlay=true)
+    label.new(bar_index, buySig ? low - atrV * 0.6 : high + atrV * 0.6, (buySig ? "BUY " : "SELL ") + str.tostring(p, "0.00") + " · TP " + str.tostring(tpPx, format.mintick) + "  SL " + str.tostring(slPx, format.mintick), style=buySig ? label.style_label_up : label.style_label_down, color=buySig ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.tiny, force_overlay=true)
+alertcondition(buySig, "MSL BUY", "Market Signal Lab: BUY signal (P(up) above threshold)")
+alertcondition(sellSig, "MSL SELL", "Market Signal Lab: SELL signal (P(up) below threshold)")
+"""
+
+
+def _confidence_threshold() -> float:
+    try:
+        root = Path(__file__).resolve().parent.parent
+        m = json.loads((root / "frontend" / "public" / "snapshot" / "metrics.json").read_text())
+        return float(m["confidence"]["threshold"])
+    except Exception:
+        return 0.149
+
+
 def to_pine(trees: list[dict], base_margin: float, news: dict, manifest: dict) -> str:
     ticker = manifest["ticker"]
     guard = "" if ticker is None else f'if syminfo.ticker != "{ticker}"\n    runtime.error("Use the {ticker} chart")'
@@ -147,6 +190,7 @@ def to_pine(trees: list[dict], base_margin: float, news: dict, manifest: dict) -
         'plot(barstate.isconfirmed ? p : na, "P(up)", p >= 0.5 ? color.teal : color.red, 2)',
         'hline(0.5, "50%", color.gray, hline.style_dashed)',
     ])
+    out.append(SIGNALS.replace("__THR__", repr(round(_confidence_threshold(), 4))))
     return "\n".join(out) + "\n"
 
 
