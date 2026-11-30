@@ -19,7 +19,9 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - name: Cache Hugging Face models
         uses: actions/cache@v4
-        with: { path: ~/.cache/huggingface, key: hf-${{ hashFiles('pipeline/config.py') }} }
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('pipeline/config.py') }}
       - run: pip install -r requirements.txt
       - name: Refresh prices, score, predict, retrain if due, export snapshot + Pine
         env: { LIVE_SCHEDULER: "0", OMP_NUM_THREADS: "4" }
