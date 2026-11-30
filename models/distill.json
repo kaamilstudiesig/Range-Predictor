@@ -1,0 +1,4 @@
+{"accuracy": 0.8001373626373627, "macro_f1": 0.6380458194892159, "n_train": 8247, "n_test": 1456,
+ "labels": ["earnings","analyst","corporate","regulatory_legal","operations","product_market","macro_sector","other"],
+ "confusion": [[72,1,0,0,1,4,1,1],[32,13,2,1,0,5,1,8],[1,0,45,1,2,7,0,4],[0,0,3,24,1,3,3,0],[4,1,4,4,8,16,1,5],[13,3,11,1,2,155,4,62],[3,0,0,1,0,5,117,4],[8,1,5,1,0,38,12,731]],
+ "teacher": "Qwen/Qwen2.5-3B-Instruct (soft probabilities)", "student": "ProsusAI/finbert (KL distillation, T=2)"}

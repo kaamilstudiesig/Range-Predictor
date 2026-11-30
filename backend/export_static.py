@@ -84,8 +84,23 @@ def alpaca_strategy_block() -> dict | None:
                       f"Holdout traded on {h['days_traded']} of {h['n_days']} days ({h['trades']} trades): too few independent "
                       "days for statistical significance; the profit comes from a handful of days.",
                       "Price-only quant/candle strategies on 107 large caps showed no edge after costs (research harness).",
-                      "News source differs between training (Nasdaq.com via FNSPID) and holdout (Alpaca/fiscal.ai)."],
+                      "News source differs between training (Nasdaq.com via FNSPID) and holdout (Alpaca/fiscal.ai)."]
+                     + _news107_notes(),
             "periods": periods}
+
+
+def _news107_notes() -> list[str]:
+    p = MODELS / "research" / "news107_verdict.json"
+    if not p.exists():
+        return []
+    v = json.loads(p.read_text())
+    t, h = v["test_2023"], v["holdout"]
+    return [f"Scaled to {v['n_tickers']} stocks: 2023 Sharpe {t['sharpe']} (t {t['t_stat']}, {t['days_traded']} days), "
+            f"May-Nov 2026 Sharpe {h['sharpe']} (t {h['t_stat']}, {h['days_traded']} days) -> {v['verdict'].upper()}.",
+            "More stocks did not add independent trading days: confident calls cluster on market-wide stress days "
+            "(VIX/macro moves), so the signal behaves like market timing, not stock-specific news.",
+            "Distilled FinBERT labels (Kaggle, 80% agreement with the Qwen teacher) improved 2022 (Sharpe 1.66 vs 0.11) "
+            "but not 2023 (0.80 vs 1.43)."]
 
 
 def strategy_block() -> dict | None:
