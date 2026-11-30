@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { count, Empty, ErrorState, Loading, Panel, readable, useRequest } from "@/components/shared";
-import { api, type LiveJob } from "@/lib/api";
+import { api, isStatic, type LiveJob } from "@/lib/api";
 
 const controls = [
   ["morning", "Log morning predictions"],
@@ -38,12 +38,13 @@ export function LiveModels() {
   };
 
   return <Panel title="Live model versions"
-    description={live.data && `${live.data.model_version} active · ${count(live.data.n_predictions)} logged · ${count(live.data.pending)} awaiting scores · New York schedule ${live.data.scheduler.enabled ? "on" : "off"}`}>
+    description={live.data && `${live.data.model_version} active · ${count(live.data.n_predictions)} logged · ${count(live.data.pending)} awaiting scores${isStatic ? "" : ` · New York schedule ${live.data.scheduler.enabled ? "on" : "off"}`}`}>
     <div className="controls">{controls.map(([job, label]) =>
-      <Button key={job} variant="outline" disabled={!!pending || !!live.data?.scheduler.busy || live.loading} onClick={() => void run(job)}>
+      <Button key={job} variant="outline" disabled={isStatic || !!pending || !!live.data?.scheduler.busy || live.loading} onClick={() => void run(job)}>
         {pending === job ? "Running…" : label}
       </Button>
     )}</div>
+    {isStatic && <p className="muted my-2 text-sm">Runs daily via GitHub Actions</p>}
     {message && <p role="status">{message}</p>}
     {failure && <ErrorState message={failure.message} retry={() => void run(failure.job)} />}
     {live.error && <ErrorState message={live.error} retry={live.retry} />}

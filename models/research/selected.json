@@ -1,0 +1,22 @@
+{
+ "strategy": "resid5 | LS decile hold5",
+ "selected_on": "dev 2021-2023 (best net Sharpe)",
+ "dev": {
+  "strategy": "resid5 | LS decile hold5",
+  "n_days": 753,
+  "ann_ret": 0.0201,
+  "ann_vol": 0.0994,
+  "sharpe": 0.2,
+  "t_stat": 0.35,
+  "max_dd": -0.1401,
+  "hit": 0.478,
+  "total_ret": 0.0465,
+  "start": "2021-01-01"
+ },
+ "verdict": "pending",
+ "notes": [
+  "Chosen on development data only: resid5 | LS decile hold5 (dev Sharpe 0.2, t 0.35).",
+  "Costs: 5 bp per side on turnover. Universe: ~100 current large caps (survivorship bias flatters long-only).",
+  "Holdout 2024-01 onward was not used for any choice."
+ ]
+}

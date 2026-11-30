@@ -321,5 +321,73 @@ def main(mode: str):
     print(f"\ndone in {time.time()-t0:.0f}s -> {OUT}/report_{mode}.json")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and (len(sys.argv) < 2 or sys.argv[1] != "report"):
     main(sys.argv[1] if len(sys.argv) > 1 else "dev")
+
+
+# --------------------------------------------------------------------------- selection / report (no retraining)
+def strategy_series(pred: pd.DataFrame, name: str, thr: float) -> dict[str, pd.Series]:
+    daily_rng, _ = range_book(pred, thr)
+    return {f"{name} | LS decile hold1": ls_book(pred, 0.1, 1),
+            f"{name} | LS decile hold5": ls_book(pred, 0.1, 5),
+            f"{name} | LS quintile hold5": ls_book(pred, 0.2, 5),
+            f"{name} | range TB": daily_rng}
+
+
+def report() -> None:
+    """Pick the best strategy on DEV only, then (if holdout preds exist) judge it on the holdout vs the
+    pre-registered bar. Writes equity_<period>.parquet, report_final.json/report_dev.json, selected.json."""
+    px = load_prices()
+    spy = px[px.ticker == "SPY"].set_index("date")["close"].pct_change()
+    variants = ["rank_next", "resid5", "tb_clf"]
+    thr = {}
+    series = {}
+    for period in ("dev", "holdout"):
+        for v in variants:
+            f = OUT / f"pred_{period}_{v}.parquet"
+            if not f.exists():
+                continue
+            p = pd.read_parquet(f)
+            if period == "dev":
+                thr[v] = float(p["score"].abs().quantile(0.95))
+            series.setdefault(period, {}).update(strategy_series(p, v, thr[v]))
+    if "dev" not in series:
+        print("no dev predictions yet")
+        return
+    rows = {per: [stats(s, k) for k, s in d.items()] for per, d in series.items()}
+    dev_rows = [r for r in rows["dev"] if r.get("sharpe") is not None]
+    best = max(dev_rows, key=lambda r: r["sharpe"])
+    chosen = best["strategy"]
+    sel = {"strategy": chosen, "selected_on": "dev 2021-2023 (best net Sharpe)", "dev": best}
+    notes = [f"Chosen on development data only: {chosen} (dev Sharpe {best['sharpe']}, t {best['t_stat']}).",
+             "Costs: 5 bp per side on turnover. Universe: ~100 current large caps (survivorship bias flatters long-only).",
+             "Holdout 2024-01 onward was not used for any choice."]
+    if "holdout" in rows:
+        h = next(r for r in rows["holdout"] if r["strategy"] == chosen)
+        ok = (h.get("sharpe") or 0) > 1 and (h.get("t_stat") or 0) > 2 and (h.get("total_ret") or 0) > 0
+        sel |= {"holdout": h, "verdict": "pass" if ok else "fail"}
+        notes.append(f"Holdout: Sharpe {h.get('sharpe')}, t {h.get('t_stat')}, total {h.get('total_ret')} -> "
+                     f"{'PASS' if ok else 'does not pass'} the bar (Sharpe>1, t>2, positive).")
+    else:
+        sel["verdict"] = "pending"
+    sel["notes"] = notes
+    for per, d in series.items():
+        s, e = (DEV if per == "dev" else HOLD)
+        sp = spy[(spy.index >= s) & (spy.index <= e)]
+        rows[per].insert(0, stats(sp, "SPY buy & hold"))
+        eq = pd.DataFrame({"strategy": (1 + d[chosen].fillna(0)).cumprod(),
+                           "spy": (1 + sp.reindex(d[chosen].index).fillna(0)).cumprod()})
+        eq.to_parquet(OUT / f"equity_{per}.parquet")
+        for r in rows[per]:
+            r.setdefault("start", s)
+    name = "report_final.json" if "holdout" in rows else "report_dev.json"
+    (OUT / name).write_text(json.dumps(rows, indent=1, default=str))
+    (OUT / "selected.json").write_text(json.dumps(sel, indent=1, default=str))
+    for per in rows:
+        print(f"\n===== {per} =====")
+        print(pd.DataFrame(rows[per]).drop(columns=["start"], errors="ignore").to_string(index=False))
+    print("\nSELECTED:", json.dumps(sel, indent=1, default=str))
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "report":
+    report()

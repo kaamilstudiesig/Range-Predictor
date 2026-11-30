@@ -7,8 +7,15 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BarChart3, CandlestickChart, GitBranch, LayoutDashboard, Menu, Radio, RotateCcw } from "lucide-react";
-import { isMock } from "@/lib/api";
+import { Activity, BarChart3, CandlestickChart, GitBranch, LayoutDashboard, Menu, Radio, RotateCcw, TrendingUp } from "lucide-react";
+import { api, isMock, isStatic } from "@/lib/api";
+import { useRequest, useToday } from "./shared";
+
+function SnapshotBadge() {
+  useRequest(api.today);
+  const latest = useToday();
+  return <Badge variant="outline" className="muted">Snapshot{latest?.asof && ` · ${latest.asof}`}</Badge>;
+}
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -19,6 +26,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     { href: "/today", label: "Today", Icon: Radio },
     { href: "/replay", label: "Replay", Icon: RotateCcw },
     { href: "/model", label: "Model", Icon: BarChart3 },
+    { href: "/strategy", label: "Strategy", Icon: TrendingUp },
     { href: "/pipeline", label: "Pipeline", Icon: GitBranch },
   ];
   const navigation = (onSelect?: () => void) => links.map(({ href, label, Icon }) => {
@@ -30,6 +38,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return <div className="shell">
     <header className="brand"><Link href="/"><Activity size={23} aria-hidden /> <span>Market Signal Lab</span></Link>
       {isMock && <Badge className="mock">MOCK DATA</Badge>}
+      {isStatic && <SnapshotBadge />}
       <div className="mobile-menu">
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild><Button variant="outline" size="icon" aria-label="Open navigation"><Menu /></Button></SheetTrigger>

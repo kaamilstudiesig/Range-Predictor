@@ -1,4 +1,4 @@
-import type { Bit, Health, History, Metrics, Model, News, ReplayConfig, ReplayEvent, ReplayState, Ticker, Today } from "./api";
+import type { Bit, Health, History, Metrics, Model, News, ReplayConfig, ReplayEvent, ReplayState, Strategy, Ticker, Today } from "./api";
 
 export const health: Health = { ok: true, models: ["price", "price_news"], news_model: "finbert_cat", data_through: "2025-11-28" };
 
@@ -46,6 +46,7 @@ export const metrics: Metrics = {
   period: { start: foldDays[0], end: foldDays.at(-1)! },
   models: { price: { accuracy: .512, auc: .52, n: 21000 }, price_news: { accuracy: .527, auc: .54, n: 21000 } },
   baselines: { always_up: .521, momentum_1d: .49, random: .5 },
+  confidence: { threshold: .06, coverage: .19, accuracy: .552, always_up_same_rows: .514, n: 1330 },
   by_fold: Array.from({ length: Math.ceil(foldDays.length / 21) }, (_, fold) => {
     const variation = (random(fold) - .5) * .09;
     const price = .512 + variation;
@@ -56,6 +57,43 @@ export const metrics: Metrics = {
   feature_importance: { price_news: features.map((feature, i) => ({ feature, gain: 1.5 + 13 * Math.exp(-i / 8) })) },
   label_distribution: categories.map((category, i) => ({ category, count: Math.round(4210 / (1 + i * .36)) })),
   distill: null,
+};
+
+const chosen = "Rank next | Long/short decile";
+export const strategy: Strategy = {
+  asof: "2025-11-28",
+  pass_bar: { sharpe: 1, t_stat: 2, cost_bp_per_side: 5 },
+  chosen,
+  verdict: "fail",
+  notes: ["The strategy was selected using the development period.", "Equity starts at 1 and includes trading costs for the selected strategy."],
+  periods: {
+    dev: {
+      start: "2021-01-04", end: "2023-12-29",
+      rows: [
+        { strategy: chosen, ann_ret: .13, ann_vol: .11, sharpe: 1.18, t_stat: 2.04, max_dd: -.08, hit: .54, total_ret: .44, n_days: 753 },
+        { strategy: "Residual return | Long/short quintile", ann_ret: .07, ann_vol: .09, sharpe: .78, t_stat: 1.35, max_dd: -.11, hit: .52, total_ret: .22, n_days: 753 },
+        { strategy: "SPY buy & hold", ann_ret: .11, ann_vol: .19, sharpe: .58, t_stat: 1, max_dd: -.24, hit: .53, total_ret: .32, n_days: 753 },
+      ],
+      equity: [
+        { date: "2021-01-04", strategy: 1, spy: 1 }, { date: "2021-12-31", strategy: 1.18, spy: 1.28 },
+        { date: "2022-06-30", strategy: 1.09, spy: .97 }, { date: "2022-12-30", strategy: 1.23, spy: 1.05 },
+        { date: "2023-06-30", strategy: 1.31, spy: 1.16 }, { date: "2023-12-29", strategy: 1.44, spy: 1.32 },
+      ],
+    },
+    holdout: {
+      start: "2024-01-02", end: "2025-11-28",
+      rows: [
+        { strategy: chosen, ann_ret: .05, ann_vol: .08, sharpe: .63, t_stat: .86, max_dd: -.09, hit: .51, total_ret: .09, n_days: 480 },
+        { strategy: "Residual return | Long/short quintile", ann_ret: -.02, ann_vol: .08, sharpe: -.25, t_stat: -.35, max_dd: -.13, hit: .49, total_ret: -.04, n_days: 480 },
+        { strategy: "SPY buy & hold", ann_ret: .19, ann_vol: .16, sharpe: 1.19, t_stat: 1.64, max_dd: -.13, hit: .55, total_ret: .41, n_days: 480 },
+      ],
+      equity: [
+        { date: "2024-01-02", strategy: 1, spy: 1 }, { date: "2024-06-28", strategy: 1.02, spy: 1.14 },
+        { date: "2024-12-31", strategy: 1.1, spy: 1.23 }, { date: "2025-04-30", strategy: 1, spy: 1.07 },
+        { date: "2025-07-31", strategy: 1.05, spy: 1.3 }, { date: "2025-11-28", strategy: 1.09, spy: 1.41 },
+      ],
+    },
+  },
 };
 
 export function history(ticker: string, start: string, end: string, model: Model): History {

@@ -1,0 +1,1 @@
+[{"version":"v0","created_at":null,"trained_through":"2026-11-25","n_rows":null,"source":"pipeline/train.py","walk_forward":{"price":0.5096,"price_news":0.5135},"news_source":"pretrained_topic_classifier","live":null,"current":true}]

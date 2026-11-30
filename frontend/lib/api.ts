@@ -1,4 +1,5 @@
 import * as mock from "./mock";
+import * as snapshotReplay from "./snapshot-replay";
 
 export type Model = "price" | "price_news";
 export type Bit = 0 | 1;
@@ -20,6 +21,7 @@ export type Metrics = {
   feature_importance: { price_news: { feature: string; gain: number }[] };
   label_distribution: { category: string; count: number }[];
   distill: { accuracy: number; macro_f1: number; n_test: number; confusion: number[][]; labels: string[] } | null;
+  confidence?: { threshold: number; coverage: number; accuracy: number | null; always_up_same_rows: number | null; n: number };
 };
 export type Today = {
   asof: string; target_date: string; model: Model;
@@ -48,7 +50,24 @@ export type LiveStatus = {
   scheduler: { enabled: boolean; busy: LiveJob | null; next_runs: Record<LiveJob, string> };
 };
 
-export const isMock = process.env.NEXT_PUBLIC_MOCK === "1";
+export type StrategyRow = {
+  strategy: string; ann_ret: number | null; ann_vol: number | null; sharpe: number | null; t_stat: number | null;
+  max_dd: number | null; hit: number | null; total_ret: number | null; n_days: number;
+};
+export type EquityPoint = { date: string; strategy: number | null; spy: number | null };
+export type StrategyPeriod = { start: string | null; end: string | null; rows: StrategyRow[]; equity: EquityPoint[] };
+export type Strategy = {
+  asof: string;
+  pass_bar: { sharpe: number; t_stat: number; cost_bp_per_side: number };
+  chosen: string | null;
+  verdict: "pass" | "fail" | "pending";
+  notes: string[];
+  periods: { dev?: StrategyPeriod; holdout?: StrategyPeriod };
+};
+export type WalkForwardRow = Prediction & { ticker: string; ret: number | null };
+
+export const isStatic = process.env.NEXT_PUBLIC_STATIC === "1";
+export const isMock = !isStatic && process.env.NEXT_PUBLIC_MOCK === "1";
 const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 async function request<T>(path: string, body?: unknown): Promise<T> {
@@ -66,13 +85,27 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   return result;
 }
 
+async function snapshot<T>(name: string): Promise<T>;
+async function snapshot<T>(name: string, optional: true): Promise<T | undefined>;
+async function snapshot<T>(name: string, optional = false): Promise<T | undefined> {
+  const response = await fetch(`/snapshot/${name}.json`, { cache: "no-store" });
+  if (optional && response.status === 404) return undefined;
+  if (!response.ok) throw new Error(`Snapshot ${name}.json could not be loaded (${response.status}).`);
+  const result = await response.json();
+  const error = typeof result?.error === "string" ? result.error : result?.detail;
+  if (typeof error === "string") throw new Error(error);
+  return result;
+}
+
+const inRange = (start: string, end: string) => ({ date }: { date: string }) => (!start || date >= start) && (!end || date <= end);
+let todayRequest: Promise<Today> | undefined;
 let latest: Today | undefined;
 let restoredToday = false;
 const todayKey = `market-signal-lab:today:${isMock ? "mock" : base}`;
 const todayListeners = new Set<() => void>();
 
 export function latestToday() {
-  if (!restoredToday && typeof window !== "undefined") {
+  if (!isStatic && !restoredToday && typeof window !== "undefined") {
     restoredToday = true;
     try {
       const saved = sessionStorage.getItem(todayKey);
@@ -92,34 +125,63 @@ export function subscribeToday(listener: () => void) {
 function rememberToday(result: Today) {
   latest = result;
   restoredToday = true;
-  try { sessionStorage.setItem(todayKey, JSON.stringify(result)); } catch {
+  try { if (!isStatic) sessionStorage.setItem(todayKey, JSON.stringify(result)); } catch {
     // Storage is only needed across full page reloads.
   }
   todayListeners.forEach((listener) => listener());
 }
 
 export const api = {
-  health: () => isMock ? Promise.resolve(mock.health) : request<Health>("/health"),
-  tickers: () => isMock ? Promise.resolve(mock.tickers) : request<Ticker[]>("/tickers"),
-  metrics: () => isMock ? Promise.resolve(mock.metrics) : request<Metrics>("/metrics"),
-  history: (ticker: string, start: string, end: string, model: Model) => isMock
-    ? Promise.resolve(mock.history(ticker, start, end, model))
-    : request<History>(`/history/${encodeURIComponent(ticker)}?${new URLSearchParams({ start, end, model })}`),
-  news: (ticker: string, start: string, end: string, limit = 50) => isMock
-    ? Promise.resolve(mock.news(ticker, start, end, limit))
-    : request<News[]>(`/news/${encodeURIComponent(ticker)}?${new URLSearchParams({ start, end, limit: String(limit) })}`),
+  health: () => isStatic ? snapshot<Health>("health") : isMock ? Promise.resolve(mock.health) : request<Health>("/health"),
+  tickers: () => isStatic ? snapshot<Ticker[]>("tickers") : isMock ? Promise.resolve(mock.tickers) : request<Ticker[]>("/tickers"),
+  metrics: () => isStatic ? snapshot<Metrics>("metrics") : isMock ? Promise.resolve(mock.metrics) : request<Metrics>("/metrics"),
+  async history(ticker: string, start: string, end: string, model: Model) {
+    if (isMock) return mock.history(ticker, start, end, model);
+    if (!isStatic) return request<History>(`/history/${encodeURIComponent(ticker)}?${new URLSearchParams({ start, end, model })}`);
+    const data = await snapshot<History>(`history_${encodeURIComponent(ticker.toUpperCase())}`);
+    const includes = inRange(start, end);
+    return { ...data, bars: data.bars.filter(includes), predictions: model === "price_news" ? data.predictions.filter(includes) : [] };
+  },
+  async news(ticker: string, start: string, end: string, limit = 50) {
+    if (isMock) return mock.news(ticker, start, end, limit);
+    if (!isStatic) return request<News[]>(`/news/${encodeURIComponent(ticker)}?${new URLSearchParams({ start, end, limit: String(limit) })}`);
+    const data = await snapshot<News[]>(`news_${encodeURIComponent(ticker.toUpperCase())}`);
+    return data.filter(inRange(start, end)).slice(0, limit);
+  },
   today: async (tickers?: string[]) => {
+    if (isStatic) {
+      todayRequest ??= snapshot<Today>("today").then((result) => {
+        rememberToday(result);
+        return result;
+      }).finally(() => { todayRequest = undefined; });
+      const result = await todayRequest;
+      return tickers?.length ? { ...result, predictions: result.predictions.filter(({ ticker }) => tickers.includes(ticker)) } : result;
+    }
     const result = isMock ? mock.today(tickers) : await request<Today>("/predict/today", tickers ? { tickers } : {});
     rememberToday(result);
     return result;
   },
-  start: (config: ReplayConfig) => isMock ? Promise.resolve(mock.start(config)) : request<{ run_id: string }>("/replay/start", config),
-  stop: () => isMock ? Promise.resolve(mock.stop()) : request<{ ok: boolean }>("/replay/stop", {}),
-  state: () => isMock ? Promise.resolve(mock.state()) : request<ReplayState>("/replay/state"),
-  live: () => request<LiveStatus>("/live/status"),
-  versions: () => request<ModelVersion[]>("/models/versions"),
-  runLive: (job: LiveJob) => request<LiveResult>(`/live/run/${job}`, {}),
+  async start(config: ReplayConfig) {
+    if (isStatic) return snapshotReplay.start(config, await snapshot<WalkForwardRow[]>("walk_forward_2023"));
+    return isMock ? mock.start(config) : request<{ run_id: string }>("/replay/start", config);
+  },
+  stop: async () => isStatic ? snapshotReplay.stop() : isMock ? mock.stop() : request<{ ok: boolean }>("/replay/stop", {}),
+  state: async () => isStatic ? snapshotReplay.state() : isMock ? mock.state() : request<ReplayState>("/replay/state"),
+  setReplaySpeed: snapshotReplay.setSpeed,
+  async live() {
+    if (!isStatic) return request<LiveStatus>("/live/status");
+    const result = await snapshot<LiveStatus>("live_status");
+    if (!result?.scheduler) throw new Error("Live status is unavailable in this snapshot.");
+    return result;
+  },
+  versions: () => isStatic ? snapshot<ModelVersion[]>("versions") : request<ModelVersion[]>("/models/versions"),
+  strategy: () => isMock ? Promise.resolve(mock.strategy) : snapshot<Strategy>("strategy", true),
+  runLive: async (job: LiveJob) => {
+    if (isStatic) throw new Error("Runs daily via GitHub Actions");
+    return request<LiveResult>(`/live/run/${job}`, {});
+  },
   stream(onEvent: (event: ReplayEvent) => void, onError: () => void) {
+    if (isStatic) return snapshotReplay.stream(onEvent);
     if (isMock) return mock.stream(onEvent);
     const source = new EventSource(base + "/api/replay/stream");
     source.onmessage = ({ data }) => {

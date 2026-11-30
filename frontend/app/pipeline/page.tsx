@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, type RefObject } from "react";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
-import { api } from "@/lib/api";
+import { api, isStatic } from "@/lib/api";
 import { ErrorState, Heading, Loading, models, Panel, useRequest } from "@/components/shared";
 
 const stages = [
@@ -62,7 +62,7 @@ export default function PipelinePage() {
     availability(hasModels, health.loading),
     availability(!!status?.ok && hasModels, health.loading),
     availability(Object.keys(metrics.data?.models ?? {}).length > 0, metrics.loading),
-    availability(live.error === undefined, live.loading),
+    availability(!!live.data?.model_version, live.loading),
   ];
   return <>
     <Heading title="Pipeline" description="How headlines and market data become evaluated stock-direction calls." />
@@ -70,7 +70,7 @@ export default function PipelinePage() {
       <Diagram status={marks} modelVersion={live.data?.model_version} />
       {health.error ? <ErrorState message={health.error} retry={health.retry} /> : status ?
         <div className="pipeline-status">
-          <span>Backend <strong>{status.ok ? "Online" : "Unavailable"}</strong></span>
+          <span>{isStatic ? "Snapshot" : "Backend"} <strong>{status.ok ? isStatic ? "Available" : "Online" : "Unavailable"}</strong></span>
           <span>Data through <strong>{status.data_through || "Unavailable"}</strong></span>
           <span>News model <strong>{finbert ? "FinBERT loaded" : "Unavailable"}</strong></span>
           <span>Models <strong>{status.models.map((model) => models[model]).join(", ") || "Unavailable"}</strong></span>

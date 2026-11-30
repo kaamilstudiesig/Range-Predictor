@@ -1,0 +1,5 @@
+[Unit]
+Description=Range Predictor daily live-loop backup
+[Service]
+Type=oneshot
+ExecStart=/bin/bash "/home/kaamil/Desktop/clg/DEV PROJECT/scripts/daily_backup.sh"

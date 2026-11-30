@@ -6,7 +6,7 @@ frontend/.next/
 .vercel
 data/raw/
 data/features*.parquet
-data/live/
+
 data/*.log
 logs/
 analysis/.deps/
@@ -16,7 +16,7 @@ analysis/.jupyter/
 analysis/.mpl/
 analysis/.fixture/
 models/finbert_cat/
-models/versions/
+
 models/research/pred_*.parquet
 notebooks/1_teacher_label_shard1.ipynb
 .env*

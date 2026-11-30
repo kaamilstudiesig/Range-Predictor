@@ -20,10 +20,11 @@ export const models: Record<Model, string> = { price: "Price only", price_news: 
 const emptyToday = () => undefined;
 export const useToday = () => useSyncExternalStore(subscribeToday, latestToday, emptyToday);
 
-export function useRequest<T>(load: () => Promise<T>) {
+export function useRequest<T>(load: (() => Promise<T>) | null) {
   const [version, setVersion] = useState(0);
   const [result, setResult] = useState<{ load: typeof load; version: number; data?: T; error?: string }>();
   useEffect(() => {
+    if (!load) return;
     let current = true;
     Promise.resolve().then(load).then(
       (data) => { if (current) setResult({ load, version, data }); },
@@ -32,7 +33,7 @@ export function useRequest<T>(load: () => Promise<T>) {
     return () => { current = false; };
   }, [load, version]);
   const current = result?.load === load && result.version === version ? result : undefined;
-  return { data: current?.data, error: current?.error, loading: !current, retry: () => setVersion((value) => value + 1) };
+  return { data: current?.data, error: current?.error, loading: !!load && !current, retry: () => setVersion((value) => value + 1) };
 }
 
 export function ErrorState({ message, retry }: { message: string; retry: () => void }) {

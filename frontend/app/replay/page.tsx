@@ -9,7 +9,7 @@ import { DateField } from "@/components/date-field";
 import { MetricNumber } from "@/components/metric-number";
 import { toast } from "sonner";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, type ReplayConfig, type ReplayEvent, type ReplayState } from "@/lib/api";
+import { api, isStatic, type ReplayConfig, type ReplayEvent, type ReplayState } from "@/lib/api";
 import { AccuracyChart, ChartKey } from "@/components/charts";
 import { count, Empty, ErrorState, Heading, Loading, ModelSelect, Panel, pct, useRequest } from "@/components/shared";
 
@@ -73,7 +73,7 @@ export default function ReplayPage() {
           setStatus((previous) => previous && { ...previous, date: event.date, day_index: event.day_index, n_days: event.n_days,
             running_acc: event.running_acc, baseline_acc: event.baseline_acc, momentum_acc: event.momentum_acc });
         } else if (event.type === "retrain") {
-          toast.success(`Retrained on ${count(event.n_train)} rows`, { id: `${live.run}-${event.date}` });
+          toast.success(isStatic ? `Simulated retrain · ${count(event.n_train)} prior calls` : `Retrained on ${count(event.n_train)} rows`, { id: `${live.run}-${event.date}` });
           setRetraining((previous) => [...previous.filter((item) => item.date !== event.date), event]);
           setStatus((previous) => previous && { ...previous, n_retrains: previous.n_retrains + 1 });
         } else {
@@ -128,15 +128,15 @@ export default function ReplayPage() {
   const loading = (!status && !error) || pending;
   const speedLabel = `Speed · ${config.speed_ms} ms/day`;
   return <>
-    <Heading title="Replay" description="Follow the walk-forward simulation one trading day at a time." />
+    <Heading title="Replay" description={isStatic ? "Replay saved Price + news calls with simulated retraining checkpoints." : "Follow the walk-forward simulation one trading day at a time."} />
     <Panel title="Replay controls">
       <form className="controls replay-controls" onSubmit={(event) => { event.preventDefault(); void control("start"); }}>
         <DateField label="Start date" value={config.start} max={config.end || undefined} disabled={disabled} onChange={(start) => setConfig({ ...config, start })} />
         <DateField label="End date" value={config.end} min={config.start || undefined} disabled={disabled} onChange={(end) => setConfig({ ...config, end })} />
-        <div className="control-field"><span>Model</span><ModelSelect value={config.model} disabled={disabled} onChange={(model) => setConfig({ ...config, model })} /></div>
+        <div className="control-field"><span>Model</span><ModelSelect value={config.model} disabled={isStatic || disabled} onChange={(model) => setConfig({ ...config, model })} /></div>
         <label>Retrain every N days<Input type="number" min={1} step={1} required value={Number.isNaN(config.retrain_every) ? "" : config.retrain_every} disabled={disabled} onChange={(event) => setConfig({ ...config, retrain_every: event.target.valueAsNumber })} /></label>
-        <div className="control-field"><span>{speedLabel}</span><Slider aria-label="Replay speed" min={50} max={1500} step={50} value={[config.speed_ms]} disabled={disabled} className="min-h-11 w-36"
-          onValueChange={([speed_ms]) => setConfig({ ...config, speed_ms })} /></div>
+        <div className="control-field"><span>{speedLabel}</span><Slider aria-label="Replay speed" min={50} max={1500} step={50} value={[config.speed_ms]} disabled={isStatic ? pending : disabled} className="min-h-11 w-36"
+          onValueChange={([speed_ms]) => { setConfig({ ...config, speed_ms }); if (isStatic) api.setReplaySpeed(speed_ms); }} /></div>
         <Button type="submit" disabled={!ready || status.running}>Start</Button>
         <Button variant="outline" type="button" onClick={() => void control("stop")} disabled={!ready || !status.running}>Stop</Button>
       </form>
@@ -147,7 +147,7 @@ export default function ReplayPage() {
       <div className="between"><div role="status">{stage}{status?.date && ` · ${status.date}`}</div><span className="muted">{status?.n_days ? `${count(status.day_index)} / ${count(status.n_days)} days` : "—"}</span></div>
       <Progress value={progress * 100} aria-label="Replay progress" className="my-3" />
       <div className="between"><ChartKey series={points.some((point) => point.momentum_acc !== undefined) ? series : series.slice(0, 2)} />{status?.date && <span className="muted"><MetricNumber value={status.running_acc * 100} decimals={2} suffix="%" /> vs {pct(status.baseline_acc, 2)}</span>}</div>
-      {loading ? <Loading label="Loading replay accuracy" className="chart w-full" /> : <AccuracyChart data={points} series={series} markers={retraining.map(({ date }) => date)} />}
+      {loading ? <Loading label="Loading replay accuracy" className="chart w-full" /> : <AccuracyChart data={points} series={isStatic ? series.slice(0, 2) : series} markers={retraining.map(({ date }) => date)} />}
     </Panel>
     <div className="split">
       <Panel title="Daily calls" description={day && `${day.date} · ${pct(day.day_acc)} correct · ✓ Correct / × Wrong`}>
@@ -157,7 +157,9 @@ export default function ReplayPage() {
       </Panel>
       <Panel title="Retrain log" description={status?.n_retrains ? `${count(status.n_retrains)} retrains reported` : undefined}>
         {loading ? <Loading label="Loading retrain events" /> : retraining.length ? <ul className="news-list event-log">{[...retraining].reverse().map(({ date, n_train, train_acc_recent }) => <li key={date}>
-          <time dateTime={date}>{date}</time><div>Retrained on {count(n_train)} rows</div><p>Recent training accuracy {pct(train_acc_recent)}</p>
+          <time dateTime={date}>{date}</time>
+          <div>{isStatic ? `Simulated retrain · ${count(n_train)} prior calls` : `Retrained on ${count(n_train)} rows`}</div>
+          <p>{isStatic ? "Prior 60-day call accuracy" : "Recent training accuracy"} {isStatic && !n_train ? "—" : pct(train_acc_recent)}</p>
         </li>)}</ul> : <Empty>Retrain events will appear here as they arrive.</Empty>}
       </Panel>
     </div>
