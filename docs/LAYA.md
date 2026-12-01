@@ -25,11 +25,11 @@
 | Sentiment accuracy vs student | **0.298** | always 0: 0.636 |
 | Invalid / failed outputs | 0% | |
 | Category abstain flag set | 100% | |
-| Speed | 0.69 headlines/s (~1.4 s each) | FinBERT student: far faster on CPU (not re-timed here) |
+| Speed (same CPU) | 0.69 headlines/s (~1.4 s each) | FinBERT-size (BERT-base): 66/s; DistilBERT fallback: 114/s |
 | Input tokens | ~340 per headline (mostly the schema) | |
 | Cost per 1,000 | $0 self-hosted (CPU time ~24 min); ~340k credits hosted | |
 
-Batching (`predict_batch`) gave no speed-up on CPU.
+Batching (`predict_batch`) gave no speed-up on CPU. FinBERT speed was timed with base `ProsusAI/finbert` (same architecture as the student, whose weights live on Kaggle), batch 64, max_length 64. Laya's published 33–40 ms per decision is on a T4 GPU, not CPU.
 
 ## Where it goes wrong
 - **Calls too many headlines earnings:** 415/1000 vs 61 from the student (precision 0.11).
