@@ -1,0 +1,4 @@
+strategy,n_days,ann_ret,sharpe,t_stat,total_ret,max_dd,avg_pairwise_corr,trades_per_day,effective_bets_per_day,days_traded,effective_bets_per_year,rank_ic
+market-neutral news book | 2022 (reference),251,-0.4382,-3.76,-3.76,-0.3583,-0.3669,-0.003,12,12,251,3024,0.0051
+market-neutral news book | 2023 (test),246,-0.4983,-5.61,-5.54,-0.3878,-0.3899,-0.006,12.9,12.9,246,3195,-0.0047
+market-neutral news book | 2026-05+ (unseen),147,-0.4952,-3.69,-2.82,-0.255,-0.2927,0.01,19.7,16.6,147,4218,-0.0056

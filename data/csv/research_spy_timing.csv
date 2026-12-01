@@ -1,0 +1,16 @@
+strategy,n_days,active_days,ann_ret,sharpe,t_stat,total_ret,max_dd
+price_news | strong-days SPY L/S | 2023,250,4,0.0108,0.51,0.51,0.0105,-0.0127
+price_news | continuous SPY | 2023,250,250,0.0406,0.96,0.95,0.0401,-0.0327
+SPY buy & hold | 2023,250,249,0.2416,1.85,1.84,0.26,-0.0997
+price_news | strong-days SPY L/S | 2024-2026-04 (no news),584,14,0.0219,0.5,0.76,0.0496,-0.0365
+price_news | continuous SPY | 2024-2026-04 (no news),584,584,0.0382,0.55,0.84,0.0865,-0.1144
+SPY buy & hold | 2024-2026-04 (no news),584,584,0.2066,1.29,1.96,0.5667,-0.1876
+price_news | strong-days SPY L/S | 2026-05+ (Alpaca news),146,2,0.0862,1.42,1.08,0.0501,0
+price_news | continuous SPY | 2026-05+ (Alpaca news),146,146,0.0291,0.36,0.28,0.0152,-0.0453
+SPY buy & hold | 2026-05+ (Alpaca news),146,146,0.0552,0.34,0.26,0.0246,-0.1146
+price | strong-days SPY L/S | 2023,250,5,0.0095,0.54,0.53,0.0093,-0.0127
+price | continuous SPY | 2023,250,250,0.0574,1.36,1.36,0.0576,-0.0287
+price | strong-days SPY L/S | 2024-2026-04 (no news),584,12,0.0705,0.87,1.33,0.169,-0.0365
+price | continuous SPY | 2024-2026-04 (no news),584,584,0.0536,0.62,0.94,0.1228,-0.104
+price | strong-days SPY L/S | 2026-05+ (Alpaca news),146,2,0.0862,1.42,1.08,0.0501,0
+price | continuous SPY | 2026-05+ (Alpaca news),146,146,0.0648,0.88,0.67,0.0366,-0.0274

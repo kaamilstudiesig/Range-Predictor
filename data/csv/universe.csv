@@ -1,0 +1,31 @@
+ticker,name,sector,n_headlines
+INTC,Intel Corp.,Information Technology,8527
+AMD,Advanced Micro Devices,Information Technology,7387
+T,AT&T Inc.,Communication Services,7075
+DIS,Walt Disney Co.,Communication Services,8578
+NKE,Nike Inc.,Consumer Discretionary,4439
+TSLA,Tesla Inc.,Consumer Discretionary,8420
+KO,Coca-Cola Co.,Consumer Staples,4554
+COST,Costco Wholesale,Consumer Staples,4350
+GS,Goldman Sachs,Financials,6781
+V,Visa Inc.,Financials,4420
+MRK,Merck & Co.,Health Care,4655
+CVX,Chevron Corp.,Energy,7222
+COP,ConocoPhillips,Energy,2862
+GE,General Electric,Industrials,4607
+BA,Boeing Co.,Industrials,5861
+NEM,Newmont Corp.,Materials,1448
+NEE,NextEra Energy,Utilities,2881
+DUK,Duke Energy,Utilities,1507
+AMT,American Tower,Real Estate,2244
+O,Realty Income,Real Estate,1748
+WMT,Walmart Inc.,Consumer Staples,8436
+AAPL,Apple Inc.,Information Technology,8669
+NVDA,NVIDIA Corp.,Information Technology,8571
+MSFT,Microsoft Corp.,Information Technology,8516
+CAT,Caterpillar Inc.,Industrials,3244
+OXY,Occidental Petroleum,Energy,3152
+XOM,Exxon Mobil,Energy,6562
+UPS,United Parcel Service,Industrials,2516
+AMZN,Amazon.com Inc.,Consumer Discretionary,4670
+SO,Southern Co.,Utilities,1080

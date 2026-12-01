@@ -1,0 +1,5 @@
+strategy,n_days,days_traded,trades,hit,avg_trade_bp,ann_ret,sharpe,t_stat,total_ret,max_dd,all_calls_acc
+distilled FinBERT | 2022,251,82,1128,0.5434,16.3,0.336,1.66,1.66,0.3694,-0.1123,0.5177
+distilled FinBERT | 2023,250,26,328,0.6402,35.4,0.0773,0.8,0.8,0.0747,-0.066,0.512
+pretrained classifier | 2022,251,85,1145,0.5424,13,0.0213,0.11,0.11,0.0035,-0.1568,0.5157
+pretrained classifier | 2023,250,23,302,0.6788,34.6,0.0688,1.43,1.43,0.0694,-0.0442,0.5135

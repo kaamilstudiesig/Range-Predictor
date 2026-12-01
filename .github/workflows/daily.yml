@@ -29,11 +29,12 @@ jobs:
           python -m pipeline.fetch_prices || echo "price refresh failed, using saved bars"
           python -m backend.export_static --daily
           python -m pine.export || echo "pine export failed"
+          python -m pipeline.export_csv || echo "csv export failed"
       - name: Commit results
         run: |
           git pull --rebase --autostash || true
           git config user.name "range-predictor-bot"
           git config user.email "range-predictor-bot@users.noreply.github.com"
-          git add -A frontend/public/snapshot data/live data/prices.parquet data/macro.parquet models pine/out
+          git add -A frontend/public/snapshot data/live data/csv data/prices.parquet data/macro.parquet models pine/out
           git diff --cached --quiet || git commit -m "daily: live loop $(date -u +%F) [actions]"
           git push

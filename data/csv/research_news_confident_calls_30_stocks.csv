@@ -1,0 +1,5 @@
+strategy,n_days,days_traded,trades,hit,avg_trade_bp,ann_ret,sharpe,t_stat,total_ret,max_dd,all_calls_acc,always_up
+price | conf>=0.147 | 2023 (test),250,15,309,0.6505,44.2,-0.0021,-0.05,-0.05,-0.003,-0.046,0.5097,0.5216
+"price | conf>=0.147 | 2026-05+ (holdout, Alpaca news)",146,5,66,0.5455,72.7,0.2244,1.28,0.98,0.1296,-0.0126,0.4922,0.5034
+price_news | conf>=0.149 | 2023 (test),250,23,302,0.6788,34.6,0.0688,1.43,1.43,0.0694,-0.0442,0.5135,0.5216
+"price_news | conf>=0.149 | 2026-05+ (holdout, Alpaca news)",146,6,45,0.4889,171.5,0.3124,1.74,1.33,0.188,-0.0061,0.4932,0.5034

@@ -1,0 +1,6 @@
+model,accuracy,auc,n
+price,0.5096,0.5162,22590
+price_news,0.5135,0.5238,22590
+baseline: always_up,0.5133,,
+baseline: momentum_1d,0.5106,,
+baseline: random,0.5,,
