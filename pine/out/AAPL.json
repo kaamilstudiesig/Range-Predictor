@@ -1,6 +1,6 @@
 {
-  "model_version": "v1",
-  "asof": "2026-11-27",
+  "model_version": "v2",
+  "asof": "2026-11-30",
   "n_trees": 120,
   "ticker": "AAPL",
   "features": [
@@ -51,7 +51,7 @@
     "cat_macro_sector_5d",
     "cat_other_5d"
   ],
-  "news_source": "saved",
+  "news_source": "yfinance",
   "tv_symbols": {
     "spy": "AMEX:SPY",
     "vix": "CBOE:VIX",
@@ -60,29 +60,6 @@
     "dxy": "TVC:DXY",
     "gold": "COMEX:GC1!"
   },
-  "p_up": 0.5472250580787659,
-  "parity": [
-    {
-      "date": "2026-11-24",
-      "feature_max_abs_diff": 7.771561172376096e-16,
-      "pine_emulated_p_up": 0.5448635821017441,
-      "python_p_up": 0.5448635816574097,
-      "probability_abs_diff": 4.443344581162023e-10
-    },
-    {
-      "date": "2026-11-25",
-      "feature_max_abs_diff": 3.0531133177191805e-16,
-      "pine_emulated_p_up": 0.6276849622563299,
-      "python_p_up": 0.6276849508285522,
-      "probability_abs_diff": 1.1427777613093326e-08
-    },
-    {
-      "date": "2026-11-27",
-      "feature_max_abs_diff": 2.220446049250313e-15,
-      "pine_emulated_p_up": 0.5472250542258724,
-      "python_p_up": 0.5472250580787659,
-      "probability_abs_diff": 3.852893448730299e-09
-    }
-  ],
-  "code_chars": 95618
+  "p_up": 0.4816967844963074,
+  "code_chars": 95829
 }
