@@ -1,0 +1,173 @@
+{
+  "model": "convaiinnovations/laya (default)",
+  "laya_version": "0.5.10",
+  "device": "cpu (4 vCPU cloud container)",
+  "n": 1000,
+  "seed": 42,
+  "batch_size": 16,
+  "load_seconds": 5.5,
+  "run_seconds": 1451.7,
+  "headlines_per_second": 0.69,
+  "input_tokens_total": 340252,
+  "input_tokens_per_1000": 340252,
+  "cost_per_1000_selfhost_usd": 0.0,
+  "cost_note": "Self-hosted is free apart from compute. Laya Studio hosted bills 1 credit per input token (no prices were checked).",
+  "invalid_or_failed_rate": 0.0,
+  "category_abstain_rate": 1.0,
+  "category_accuracy_vs_student": 0.398,
+  "category_macro_f1_vs_student": 0.2203,
+  "category_accuracy_when_student_conf>=0.9": 0.4564,
+  "n_student_conf>=0.9": 699,
+  "majority_baseline_accuracy": 0.566,
+  "sentiment_accuracy_vs_student": 0.298,
+  "sentiment_majority_baseline": 0.636,
+  "per_class": {
+    "earnings": {
+      "student_n": 61,
+      "laya_n": 415,
+      "recall_vs_student": 0.77,
+      "precision_vs_student": 0.113
+    },
+    "analyst": {
+      "student_n": 10,
+      "laya_n": 9,
+      "recall_vs_student": 0.0,
+      "precision_vs_student": 0.0
+    },
+    "corporate": {
+      "student_n": 36,
+      "laya_n": 16,
+      "recall_vs_student": 0.222,
+      "precision_vs_student": 0.5
+    },
+    "regulatory_legal": {
+      "student_n": 31,
+      "laya_n": 36,
+      "recall_vs_student": 0.452,
+      "precision_vs_student": 0.389
+    },
+    "operations": {
+      "student_n": 11,
+      "laya_n": 1,
+      "recall_vs_student": 0.0,
+      "precision_vs_student": 0.0
+    },
+    "product_market": {
+      "student_n": 174,
+      "laya_n": 2,
+      "recall_vs_student": 0.006,
+      "precision_vs_student": 0.5
+    },
+    "macro_sector": {
+      "student_n": 111,
+      "laya_n": 21,
+      "recall_vs_student": 0.144,
+      "precision_vs_student": 0.762
+    },
+    "other": {
+      "student_n": 566,
+      "laya_n": 500,
+      "recall_vs_student": 0.551,
+      "precision_vs_student": 0.624
+    }
+  },
+  "category_confusion_outer_laya_inner_student": {
+    "analyst": {
+      "analyst": 0,
+      "corporate": 0,
+      "earnings": 0,
+      "macro_sector": 0,
+      "operations": 1,
+      "other": 7,
+      "product_market": 1,
+      "regulatory_legal": 0
+    },
+    "corporate": {
+      "analyst": 0,
+      "corporate": 8,
+      "earnings": 1,
+      "macro_sector": 0,
+      "operations": 0,
+      "other": 3,
+      "product_market": 3,
+      "regulatory_legal": 1
+    },
+    "earnings": {
+      "analyst": 8,
+      "corporate": 14,
+      "earnings": 47,
+      "macro_sector": 23,
+      "operations": 0,
+      "other": 242,
+      "product_market": 79,
+      "regulatory_legal": 2
+    },
+    "macro_sector": {
+      "analyst": 0,
+      "corporate": 0,
+      "earnings": 2,
+      "macro_sector": 16,
+      "operations": 1,
+      "other": 0,
+      "product_market": 0,
+      "regulatory_legal": 2
+    },
+    "operations": {
+      "analyst": 0,
+      "corporate": 0,
+      "earnings": 0,
+      "macro_sector": 0,
+      "operations": 0,
+      "other": 0,
+      "product_market": 1,
+      "regulatory_legal": 0
+    },
+    "other": {
+      "analyst": 2,
+      "corporate": 7,
+      "earnings": 11,
+      "macro_sector": 70,
+      "operations": 6,
+      "other": 312,
+      "product_market": 80,
+      "regulatory_legal": 12
+    },
+    "product_market": {
+      "analyst": 0,
+      "corporate": 0,
+      "earnings": 0,
+      "macro_sector": 0,
+      "operations": 1,
+      "other": 0,
+      "product_market": 1,
+      "regulatory_legal": 0
+    },
+    "regulatory_legal": {
+      "analyst": 0,
+      "corporate": 7,
+      "earnings": 0,
+      "macro_sector": 2,
+      "operations": 2,
+      "other": 2,
+      "product_market": 9,
+      "regulatory_legal": 14
+    }
+  },
+  "sentiment_confusion_outer_laya_inner_student": {
+    "-1": {
+      "-1": 67,
+      "0": 52,
+      "1": 16
+    },
+    "0": {
+      "-1": 19,
+      "0": 69,
+      "1": 31
+    },
+    "1": {
+      "-1": 69,
+      "0": 515,
+      "1": 162
+    }
+  }
+}
