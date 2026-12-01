@@ -17,6 +17,7 @@ export const roadmap = {
   findings: [
     { test: "Every-day calls, 30 stocks (2021–2023)", result: "51.4% vs 51.3% always-up", verdict: "no edge" },
     { test: "Distilled FinBERT vs off-the-shelf labels", result: "2022 Sharpe 1.66 vs 0.11; 2023 0.80 vs 1.43", verdict: "better, not consistent" },
+    { test: "Laya (open-source System One model) as headline labeller, 1,000 headlines", result: "40% category / 30% sentiment agreement with FinBERT labels (always-\"other\" 57%); 0.7 vs 66 headlines/s on CPU", verdict: "fail" },
     { test: "High-confidence news calls, unseen May–Nov 2026", result: "Sharpe 1.74 but 6 trading days, t 1.33", verdict: "promising, unproven" },
     { test: "Same rule on 105 stocks", result: "2023 Sharpe 0.11; 2026 −1.11 (4 days)", verdict: "fail" },
     { test: "Price / candle / quant factors, 107 stocks", result: "Best dev Sharpe 0.20 after costs", verdict: "fail" },
