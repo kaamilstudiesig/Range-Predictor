@@ -1,0 +1,18 @@
+{
+ "version": "v19",
+ "created_at": "2026-12-04T10:48:52Z",
+ "trained_through": "2026-12-02",
+ "n_rows": 65790,
+ "n_tickers": 30,
+ "news_source": "pretrained_topic_classifier",
+ "prev_version": "v18",
+ "live": {
+  "n": 120,
+  "days": 4,
+  "accuracy": 0.4083,
+  "always_up": 0.5833,
+  "recent_20d_accuracy": 0.4083
+ },
+ "train_seconds": 1.6,
+ "pine": "pine exported"
+}
