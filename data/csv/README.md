@@ -6,8 +6,8 @@ The code uses the parquet files; these are for browsing on GitHub or opening in 
 | File | Rows | Columns |
 |---|---|---|
 | `universe.csv` | 30 | ticker, name, sector, n_headlines |
-| `prices_daily.csv` | 100,955 | date, ticker, open, high, low, close, volume |
-| `macro_daily.csv` | 2,245 | date, spy, vix, tnx, oil, dxy, gold |
+| `prices_daily.csv` | 100,986 | date, ticker, open, high, low, close, volume |
+| `macro_daily.csv` | 2,246 | date, spy, vix, tnx, oil, dxy, gold |
 | `news_labeled_sample_latest5000.csv` | 5,000 | date, ticker, title, category, sentiment, cat_conf |
 | `news_monthly_category_counts.csv` | 73 | month, earnings, analyst, corporate, regulatory_legal, operations, product_market, macro_sector … |
 | `news_alpaca_2026_labeled.csv` | 9,357 | date, ticker, title, category, sentiment, cat_conf |
