@@ -1,5 +1,5 @@
 {
-  "model_version": "v34",
+  "model_version": "v35",
   "asof": "2026-12-07",
   "n_trees": 120,
   "ticker": "AAPL",
@@ -60,6 +60,6 @@
     "dxy": "TVC:DXY",
     "gold": "COMEX:GC1!"
   },
-  "p_up": 0.48301419615745544,
-  "code_chars": 96098
+  "p_up": 0.47771045565605164,
+  "code_chars": 96005
 }
