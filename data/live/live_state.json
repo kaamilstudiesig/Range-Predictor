@@ -1,21 +1,21 @@
 {
  "last_run": {
   "score": {
-   "at": "2026-12-09T01:12:25-05:00",
+   "at": "2026-12-09T03:01:58-05:00",
    "ok": true,
    "msg": "prices through 2026-12-08; scored 210 rows (7 days), pending 30, live acc 0.448; no retrain (only 0 new scored days)",
    "date": "2026-12-09"
   },
   "morning": {
-   "at": "2026-12-09T01:12:36-05:00",
+   "at": "2026-12-09T03:02:16-05:00",
    "ok": true,
    "msg": "already predicted for 2026-12-09 (30 rows)",
    "date": "2026-12-09"
   },
   "retrain": {
-   "at": "2026-12-09T01:12:37-05:00",
+   "at": "2026-12-09T03:02:18-05:00",
    "ok": true,
-   "msg": "manual: trained v40 on 65,880 rows through 2026-12-07 in 1.2s; pine exported",
+   "msg": "manual: trained v41 on 65,880 rows through 2026-12-07 in 2.2s; pine exported",
    "date": "2026-12-09"
   }
  },
