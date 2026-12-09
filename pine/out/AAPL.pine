@@ -1,8 +1,8 @@
 //@version=6
-// Market Signal Lab v41. Generated from the saved Python XGBoost model.
+// Market Signal Lab v42. Generated from the saved Python XGBoost model.
 // 120 trees. Input bars use the chart's adjustment setting.
 // News snapshot for 2026-12-08 (yfinance). Other sessions use zero news features.
-indicator("Market Signal Lab v41", shorttitle="MSL v41", overlay=false, precision=6, max_labels_count=300, max_lines_count=500)
+indicator("Market Signal Lab v42", shorttitle="MSL v42", overlay=false, precision=6, max_labels_count=300, max_lines_count=500)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
     runtime.error("Use a daily (1D) chart")
@@ -81,16 +81,16 @@ if newsOn
             f_has_news := 1.0
             f_n_news := 10.0
             f_n_news_5d := 10.0
-            f_sent_mean := 0.2709872364997864
-            f_sent_sum := 2.7098723649978638
-            f_sent_sum_5d := 2.7098723649978638
-            f_sent_mean_5d := 0.2709872364997864
-            f_cat_analyst := 4.0
-            f_cat_corporate := 1.0
-            f_cat_other := 5.0
-            f_cat_analyst_5d := 4.0
-            f_cat_corporate_5d := 1.0
-            f_cat_other_5d := 5.0
+            f_sent_mean := 0.42443221211433413
+            f_sent_sum := 4.244322121143341
+            f_sent_sum_5d := 4.244322121143341
+            f_sent_mean_5d := 0.42443221211433413
+            f_cat_analyst := 5.0
+            f_cat_product_market := 1.0
+            f_cat_other := 4.0
+            f_cat_analyst_5d := 5.0
+            f_cat_product_market_5d := 1.0
+            f_cat_other_5d := 4.0
 
 trees_0() =>
     float s = 0.0
