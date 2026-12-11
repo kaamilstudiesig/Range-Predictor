@@ -1,1 +1,1 @@
-{"ok":true,"models":["price","price_news"],"news_model":"none","data_through":"2026-12-10","news_labeled":true,"news_source":"pretrained_topic_classifier","model_version":"v59","replay_running":false,"evaluation_has_news":true,"replay_has_news":true}
+{"ok":true,"models":["price","price_news"],"news_model":"none","data_through":"2026-12-11","news_labeled":true,"news_source":"pretrained_topic_classifier","model_version":"v60","replay_running":false,"evaluation_has_news":true,"replay_has_news":true}
