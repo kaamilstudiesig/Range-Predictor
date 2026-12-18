@@ -1,5 +1,5 @@
 {
-  "model_version": "v94",
+  "model_version": "v95",
   "asof": "2026-12-17",
   "n_trees": 120,
   "ticker": "AAPL",
@@ -61,5 +61,5 @@
     "gold": "COMEX:GC1!"
   },
   "p_up": 0.49261924624443054,
-  "code_chars": 95723
+  "code_chars": 95642
 }
