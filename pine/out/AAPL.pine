@@ -1,8 +1,8 @@
 //@version=6
-// Market Signal Lab v108. Generated from the saved Python XGBoost model.
+// Market Signal Lab v110. Generated from the saved Python XGBoost model.
 // 120 trees. Input bars use the chart's adjustment setting.
 // News snapshot for 2026-12-22 (saved). Other sessions use zero news features.
-indicator("Market Signal Lab v108", shorttitle="MSL v108", overlay=false, precision=6, max_labels_count=300, max_lines_count=500)
+indicator("Market Signal Lab v110", shorttitle="MSL v110", overlay=false, precision=6, max_labels_count=300, max_lines_count=500)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
     runtime.error("Use a daily (1D) chart")
