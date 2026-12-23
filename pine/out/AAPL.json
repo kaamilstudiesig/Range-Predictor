@@ -1,6 +1,6 @@
 {
-  "model_version": "v107",
-  "asof": "2026-12-21",
+  "model_version": "v108",
+  "asof": "2026-12-22",
   "n_trees": 120,
   "ticker": "AAPL",
   "features": [
@@ -51,7 +51,7 @@
     "cat_macro_sector_5d",
     "cat_other_5d"
   ],
-  "news_source": "yfinance",
+  "news_source": "saved",
   "tv_symbols": {
     "spy": "AMEX:SPY",
     "vix": "CBOE:VIX",
@@ -60,6 +60,6 @@
     "dxy": "TVC:DXY",
     "gold": "COMEX:GC1!"
   },
-  "p_up": 0.4504111111164093,
-  "code_chars": 95820
+  "p_up": 0.4304080903530121,
+  "code_chars": 95499
 }
