@@ -25,6 +25,7 @@ from pipeline.config import DATA, ROOT
 BASE = "https://paper-api.alpaca.markets/v2"
 SNAP = ROOT / "frontend" / "public" / "snapshot"
 LOG = DATA / "live" / "paper_trades.csv"
+STATUS = DATA / "live" / "paper_status.json"
 ET = ZoneInfo("America/New_York")
 MAX_NAME = 0.10
 
@@ -65,6 +66,28 @@ def _order(symbol: str, qty: int, side: str, tif: str, cid: str) -> dict | None:
         return None
 
 
+def _decided(date: str, message: str) -> None:
+    """What the last entry run decided, shown on the dashboard so a day without trades is explained."""
+    print(message)
+    STATUS.parent.mkdir(parents=True, exist_ok=True)
+    STATUS.write_text(json.dumps({"date": date, "at": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+                                  "message": message}))
+
+
+def check() -> None:
+    """Prove that orders work: place a 1-share limit order far below the market, then cancel it. Never fills."""
+    acct = api("GET", "/account")
+    print({k: acct.get(k) for k in ("status", "equity", "trading_blocked", "account_blocked", "shorting_enabled")})
+    if acct.get("status") != "ACTIVE" or acct.get("trading_blocked") or acct.get("account_blocked"):
+        sys.exit("paper account cannot trade")
+    last = requests.get("https://data.alpaca.markets/v2/stocks/SPY/trades/latest", headers=H, timeout=30).json()["trade"]["p"]
+    o = api("POST", "/orders", json={"symbol": "SPY", "qty": "1", "side": "buy", "type": "limit", "time_in_force": "day",
+                                     "limit_price": str(round(float(last) * 0.5, 2)),
+                                     "client_order_id": f"check-{datetime.now(timezone.utc):%Y%m%d%H%M%S}"})
+    api("DELETE", f"/orders/{o['id']}")
+    print(f"order {o['id']} accepted and cancelled: paper trading works")
+
+
 def enter() -> None:
     now = datetime.now(ET)
     clock = api("GET", "/clock")
@@ -90,17 +113,23 @@ def enter() -> None:
         return
     today_json = json.loads((SNAP / "today.json").read_text())
     thr = json.loads((SNAP / "metrics.json").read_text()).get("confidence", {}).get("threshold", 0.149)
-    if today_json.get("target_date") != today:
-        print(f"snapshot targets {today_json.get('target_date')}, not {today} - stale, skipping")
+    # target_date is just the next weekday, which is wrong after a holiday; check the bars the calls were made from
+    past = api("GET", "/calendar", params={"start": (now.date() - timedelta(days=10)).isoformat(), "end": today})
+    previous = max(d["date"] for d in past if d["date"] < today)
+    if today_json.get("asof") != previous:
+        _decided(today, f"No trades: predictions used prices through {today_json.get('asof')}, not {previous}.")
         return
     # threshold is defined on the uncalibrated score (older snapshots only have p_up, which was uncalibrated)
     calls = [{**c, "p_up": c.get("p_raw", c["p_up"])} for c in today_json["predictions"]]
+    strongest = max((abs(c["p_up"] - 0.5) for c in calls), default=0.0)
     calls = [c for c in calls if abs(c["p_up"] - 0.5) >= thr]
     print(f"{len(calls)} high-confidence calls (thr {thr}) for {today}; market open={clock['is_open']}")
     if not calls:
+        _decided(today, f"No trades: the strongest call was {0.5 + strongest:.1%} sure, and the rule needs {0.5 + thr:.1%}.")
         return
     equity = float(api("GET", "/account")["equity"])
     per = min(MAX_NAME, 1.0 / len(calls)) * equity
+    sent = 0
     for c in calls:
         last = requests.get(f"https://data.alpaca.markets/v2/stocks/{c['ticker']}/trades/latest", headers=H,
                             timeout=30).json().get("trade", {}).get("p")
@@ -112,10 +141,13 @@ def enter() -> None:
             continue
         side = "buy" if c["p_up"] > 0.5 else "sell"
         o = _order(c["ticker"], qty, side, "opg", f"rp-{today}-{c['ticker']}-entry")
-        if o:
-            print(f"  {side} {qty} {c['ticker']} @open (p_up {c['p_up']:.3f})")
+        if not o:
+            continue
+        sent += 1
+        print(f"  {side} {qty} {c['ticker']} @open (p_up {c['p_up']:.3f})")
         _log({"date": today, "ticker": c["ticker"], "side": side, "qty": qty, "p_up": c["p_up"],
               "ref_price": float(last), "leg": "entry", "submitted_at": now.isoformat()})
+    _decided(today, f"Sent {sent} of {len(calls)} orders for the open.")
 
 
 def exit_all() -> None:
@@ -176,6 +208,7 @@ def report() -> None:
                "positions": [{"ticker": p["symbol"], "qty": float(p["qty"]), "unrealized_pl": float(p["unrealized_pl"])}
                              for p in api("GET", "/positions")],
                "trades": trades[-200:], "equity_curve": eq,
+               "last_decision": json.loads(STATUS.read_text()) if STATUS.exists() else None,
                "rule": "High-confidence calls only (threshold fixed on 2021-2022); enter at next open, exit at close; paper money."}
     SNAP.mkdir(parents=True, exist_ok=True)
     (SNAP / "paper.json").write_text(json.dumps(summary, default=str, separators=(",", ":")))
@@ -184,4 +217,4 @@ def report() -> None:
 
 if __name__ == "__main__":
     H.update(_keys())
-    {"enter": enter, "exit": exit_all, "report": report}[sys.argv[1]]()
+    {"enter": enter, "exit": exit_all, "report": report, "check": check}[sys.argv[1]]()

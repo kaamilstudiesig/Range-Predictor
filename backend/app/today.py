@@ -210,7 +210,9 @@ def predict_today(state, tickers: list[str] | None, use_cache: bool = True) -> d
     model = state.models[model_name]
     asof, today_rows, news, source = prediction_inputs(state, tickers, refresh=True)
     p = model.predict_proba(today_rows)
-    raw = model.predict_raw(today_rows) if hasattr(model, "predict_raw") else p     # scale used by the trading rule
+    # p_raw drives the trading rule: its threshold was set on the uncalibrated 300-tree walk-forward model
+    rule = getattr(state, "signal_model", None) if model_name == "price_news" else None
+    raw = (rule or model).predict_raw(today_rows) if hasattr(rule or model, "predict_raw") else p
     contrib = model.contributions(today_rows).drop(columns=["bias"], errors="ignore")
     preds = []
     for i, r in today_rows.iterrows():

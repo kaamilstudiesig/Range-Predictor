@@ -67,6 +67,7 @@ def test_score_then_retrain(env):
     assert cur and cur[0]["version"] == "v1" and cur[0]["n_rows"] > 1000 and cur[0]["live"]["n"] == len(sc)
     assert (env["root"] / "current").resolve().name == "v1"
     assert (env["root"] / "versions" / "v1" / "xgb_price_news.json").exists()
+    assert (env["root"] / "versions" / "v1" / "xgb_signal.json").exists()
 
     p = env["client"].get("/api/live/predictions", params={"days": 3650}).json()
     assert len(p) == 8 * env["n_tickers"]

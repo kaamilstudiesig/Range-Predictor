@@ -76,7 +76,7 @@ function TradeLog({ trades, closed }: { trades: PaperTrade[]; closed: number }) 
   });
 
   return <Panel title="Trade log">
-    {closed === 0 ? <Empty>First trades are placed at the next US open</Empty> : rows.length ? <Table scrollLabel="Scrollable trade log">
+    {closed === 0 ? <Empty>No trades yet. The rule only trades on its most confident calls, about 14 days a year.</Empty> : rows.length ? <Table scrollLabel="Scrollable trade log">
       <TableHeader><TableRow>{columns.map(({ key, label }) => <TableHead key={key} scope="col"
         aria-sort={sort.key === key ? sort.descending ? "descending" : "ascending" : undefined}>
         <Button variant="ghost" onClick={() => setSort({ key, descending: sort.key === key ? !sort.descending : key !== "ticker" && key !== "side" })}>
@@ -110,6 +110,7 @@ export default function PaperPage() {
         <Card className="kpi"><span>Closed trades</span><strong>{count(data.n_trades)}</strong></Card>
         <Card className="kpi"><span>Hit rate</span><strong>{data.hit == null ? "—" : pct(data.hit)}</strong></Card>
       </BentoGrid>
+      {data.last_decision && <Panel title="Latest decision" description={data.last_decision.date}><p>{data.last_decision.message}</p></Panel>}
       <EquityChart curve={data.equity_curve} />
       <OpenPositions positions={data.positions} />
       <TradeLog trades={data.trades} closed={data.n_trades} />

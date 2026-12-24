@@ -120,7 +120,7 @@ SIGNALS = """
 // ---- BUY / SELL signals + next-day range -------------------------------------------------------
 // Signals fire only on CLOSED bars when the model is confident: |raw score - 0.5| >= threshold.
 // Default threshold = 90th percentile of confidence on 2021-2022 walk-forward predictions (fixed in advance;
-// same rule as the paper trader). Range = close +/- k x ATR(14): the typical next-day move, NOT a forecast
+// the paper trader applies the same threshold to a larger 300-tree model, so its trades can differ). Range = close +/- k x ATR(14): the typical next-day move, NOT a forecast
 // of direction. TP/SL lines are a display aid (+/- k x ATR); the tested rule is enter next open, exit at close.
 confThr   = input.float(__THR__, "Confidence threshold |raw score-0.5|", minval=0.0, maxval=0.5, step=0.005)
 atrLen    = input.int(14, "ATR length", minval=1)

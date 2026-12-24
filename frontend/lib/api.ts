@@ -73,6 +73,7 @@ export type Paper = {
   positions: { ticker: string; qty: number; unrealized_pl: number }[];
   trades: PaperTrade[];
   equity_curve: { date: string; equity: number }[];
+  last_decision?: { date: string; at: string; message: string } | null;
   rule: string;
 };
 type RangeTest = {

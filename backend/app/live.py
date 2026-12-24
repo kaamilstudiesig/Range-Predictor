@@ -185,6 +185,9 @@ def should_retrain(st: dict) -> tuple[bool, str]:
     new = days - int(st.get("last_train_scored_days", 0))
     if new >= RETRAIN_MIN_NEW_DAYS:
         return True, f"{new} new scored days"
+    cur = lp.current_dir()
+    if cur is not None and not (cur / "xgb_signal.json").exists():
+        return True, "current version has no trade-signal model"
     last = st.get("last_run", {}).get("retrain", {})
     if now_et().weekday() == 4 and (last.get("date") != now_et().date().isoformat() or not last.get("ok")):
         return True, "weekly (Friday) retrain"
@@ -233,6 +236,9 @@ def job_retrain(state: AppState) -> tuple[AppState, str]:
             m.calibrate(*LIVE_CALIBRATION)
         m.save(tmpdir / f"xgb_{fs}.json")
         models[fs] = m
+    signal_model = make_model(mmod, "price_news")          # same 300 trees as the walk-forward behind the trade threshold
+    signal_model.fit(known)
+    signal_model.save(tmpdir / "xgb_signal.json")
     feat_lists = {fs: list(getattr(m, "features", state.feature_lists.get(fs, []))) for fs, m in models.items()}
     (tmpdir / "features.json").write_text(json.dumps(feat_lists, indent=1))
     meta = {"version": f"v{n}", "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -246,7 +252,7 @@ def job_retrain(state: AppState) -> tuple[AppState, str]:
         news_source=fr.get("news_source", state.news_source),
         news_labeled=fr["news"] is not None,
         features=df.sort_values(["date", "ticker"]).reset_index(drop=True), feature_lists=feat_lists,
-        models=models, model_version=f"v{n}", model_meta=meta,
+        models=models, signal_model=signal_model, model_version=f"v{n}", model_meta=meta,
     )
     _, rows, _, source = today_mod.prediction_inputs(next_state, next_state.tickers(), refresh=False)
     pine = render(models["price_news"], rows, next_state.model_version, None, source)

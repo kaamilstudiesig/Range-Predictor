@@ -88,6 +88,7 @@ class AppState:
     walk_forward: pd.DataFrame | None = None
     metrics: dict | None = None
     models: dict = field(default_factory=dict)   # feature_set -> fitted model
+    signal_model: object | None = None          # 300-tree model that the paper-trade threshold was calibrated on
     model_version: str = "v0"                   # v0 = base models from pipeline/train.py (or boot-fit)
     model_meta: dict = field(default_factory=dict)
     evaluation_has_news: bool = False
@@ -175,6 +176,10 @@ def load_state() -> AppState:
                 log.error("missing %s; run pipeline.train or the live retrain job", path)
         except Exception as e:  # noqa: BLE001
             log.error("model %s unavailable: %s", fs, e)
+
+    signal = model_dir / "xgb_signal.json"
+    if not is_stub and signal.is_file():
+        s.signal_model = load_model(mmod, signal, "price_news")
 
     # walk-forward + metrics
     wf = None

@@ -21,6 +21,8 @@ today; 75.0% on the 15% of calls where it is at least 70% sure. It says how much
 - All calls ≈ always-up baseline (51%).
 - High-confidence news calls (threshold fixed on 2021–2022): 67.9% hit, Sharpe 1.43 in 2023 — promising, not yet significant.
 - The same rule on 2024–2026: 55.4% hit vs 51.1% always-up on the same calls, over 41 distinct days — much weaker than 2023.
+- The paper-trade rule as executed (buy at the open, sell at the close, 10 bp round trip): +6.4% in 2023, +1.0% in total over
+  2024–2026 (657 trades on 40 days, t 0.1). It is running to collect evidence, not because it is proven.
 - Dec 2026 research on 107 stocks (`pipeline/gap_research`, chosen on 2019–2023, checked once on 2024–Nov 2026):
   close-based direction 49.8% vs 52.0% always-up; open-to-close stock picking looked strong in 2019–2023 (t 5.9 before
   costs) but failed on 2024+ (t 1.0, negative after 2 bp per side); direction once the opening gap is known 65.4%, but
