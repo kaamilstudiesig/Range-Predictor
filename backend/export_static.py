@@ -2,7 +2,8 @@
 
   .venv/bin/python -m backend.export_static            # uses live yfinance for Today
   LIVE_FETCH=0 .venv/bin/python -m backend.export_static   # offline, saved bars only
-  .venv/bin/python -m backend.export_static --daily    # also run live jobs (score, morning, retrain-if-due)
+  .venv/bin/python -m backend.export_static --daily    # also run live jobs (score, morning, retrain)
+  .venv/bin/python -m backend.export_static --daily --no-retrain   # same, minus the forced retrain (paper entries)
 
 Also adds two research blocks that the static site shows:
   metrics.confidence  - high-confidence filter, threshold fixed on 2021-2022, reported on 2023 only (clean)
@@ -140,7 +141,8 @@ def main() -> None:
     daily = "--daily" in sys.argv
     with TestClient(app) as c:
         if daily:
-            for job in ("score", "morning", "retrain"):
+            jobs = ("score", "morning") if "--no-retrain" in sys.argv else ("score", "morning", "retrain")
+            for job in jobs:
                 r = c.post(f"/api/live/run/{job}")
                 print(job, r.status_code, str(r.json())[:200])
         get = lambda u: c.get(u).json()

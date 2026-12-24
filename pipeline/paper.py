@@ -1,10 +1,11 @@
 """Live paper trading on Alpaca (paper account = fake money) for the high-confidence calls.
 
 Schedule (GitHub Actions, see .github/workflows/paper.yml):
-  pre-open  (~12:45 UTC): `enter`  - read today's calls, close any stale positions, submit market-on-open orders
-  afternoon (~19:30 UTC): `exit`   - submit market-on-close orders to flatten every position
+  pre-open  (from 05:10 UTC): `enter`  - read today's calls, close any stale positions, submit market-on-open orders
+  session   (09:35 ET to 12 min before the close): `exit` - submit market-on-close orders to flatten every position
   after close            : `report`- reconcile fills -> data/live/paper_trades.csv, snapshot JSON for the dashboard
-Idempotent: client_order_id = rp-<date>-<ticker>-<leg>, so re-runs never double-trade.
+Idempotent: client_order_id = rp-<date>-<ticker>-<leg>, so re-runs never double-trade. Each step has several slots because
+GitHub starts scheduled runs hours late; the first run inside the window does the work.
 Rule: trade only calls with |p_up - 0.5| >= metrics.confidence.threshold (fixed on 2021-2022). Equal weight,
 <= 10% of equity per name, gross <= 100%. Not investment advice; paper only.
 """
@@ -13,7 +14,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -79,6 +80,14 @@ def enter() -> None:
     for p in api("GET", "/positions"):
         side = "sell" if float(p["qty"]) > 0 else "buy"
         _order(p["symbol"], abs(int(float(p["qty"]))), side, "opg", f"rp-{today}-{p['symbol']}-stale")
+    # one entry batch per day: a later run may see different calls, and adding them would push gross over 100%
+    since = now.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+    placed = [o for o in api("GET", "/orders", params={"status": "all", "limit": 500,
+                                                       "after": since.strftime("%Y-%m-%dT%H:%M:%SZ")})
+              if o.get("client_order_id", "").startswith(f"rp-{today}-") and o["client_order_id"].endswith("-entry")]
+    if placed:
+        print(f"{len(placed)} entries already submitted for {today} - nothing to do")
+        return
     today_json = json.loads((SNAP / "today.json").read_text())
     thr = json.loads((SNAP / "metrics.json").read_text()).get("confidence", {}).get("threshold", 0.149)
     if today_json.get("target_date") != today:
@@ -110,7 +119,17 @@ def enter() -> None:
 def exit_all() -> None:
     now = datetime.now(ET)
     today = now.date().isoformat()
-    if now.hour > 15 or (now.hour == 15 and now.minute >= 48):
+    cal = api("GET", "/calendar", params={"start": today, "end": today})
+    if not cal:
+        print("market closed today - nothing to do")
+        return
+    opens, closes = (datetime.combine(now.date(), datetime.strptime(cal[0][k], "%H:%M").time(), ET)
+                     for k in ("open", "close"))     # closes is 13:00 on half days
+    if now < opens + timedelta(minutes=5):
+        # before the open, `enter` may already be flattening stale positions; a second sell would flip them short
+        print(f"before the open ({now:%H:%M} ET) - a later exit slot handles it")
+        return
+    if now >= closes - timedelta(minutes=12):
         print("past the market-on-close cutoff; next pre-open run flattens at the open")
         return
     for p in api("GET", "/positions"):

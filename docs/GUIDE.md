@@ -216,8 +216,9 @@ automatic loop (Part 3).
 
 | When (UTC, weekdays) | What runs | Where |
 |---|---|---|
-| 12:40 / 12:55 | Fresh predictions + **paper-trade entries** at the open | GitHub Actions |
-| 19:30 | **Paper-trade exits** at the close | GitHub Actions |
+| 12:40 | Fresh predictions before the open | GitHub Actions |
+| 05:10 · 08:10 · 11:10 | **Paper-trade entries** queued for the open (first run before 09:27 ET places them; the rest are backups because GitHub starts late) | GitHub Actions |
+| 10:40 · 13:40 · 15:40 · 17:40 | **Paper-trade exits** queued for the close (first run during market hours places them) | GitHub Actions |
 | 21:35 · **21:45** · 23:50 · 02:20 | **Daily loop**: download prices, score yesterday, predict, **retrain when due** (every 5 scored days or Fridays), regenerate the snapshot and the TradingView indicator | GitHub Actions; **Vercel Schedules** triggers it at 21:45 in case GitHub's own timer is late |
 | 21:45 | Paper-trading report (fills → trade log, dashboard) | GitHub Actions |
 | on every commit | Website redeploys | Vercel |

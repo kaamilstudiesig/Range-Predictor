@@ -1,9 +1,17 @@
 name: paper-trading
 on:
   schedule:
-    - cron: "55 12 * * 1-5"   # pre-open: predict + market-on-open entries (07:55 ET winter / 08:55 ET summer)
-    - cron: "30 19 * * 1-5"   # afternoon: market-on-close exits (14:30 / 15:30 ET)
-    - cron: "45 21 * * 1-5"   # after close: reconcile fills + dashboard snapshot
+    # GitHub often starts scheduled runs hours late, so each step has early + backup slots. Repeats are safe:
+    # pipeline/paper.py skips runs outside the step's time window and never submits the same leg twice.
+    # If you change a cron here, change it in "Pick step" below too.
+    - cron: "10 5 * * 1-5"    # enter (deadline 09:27 ET = 13:27 UTC summer / 14:27 winter)
+    - cron: "10 8 * * 1-5"    # enter backup
+    - cron: "10 11 * * 1-5"   # enter backup
+    - cron: "40 10 * * 1-5"   # exit (no-op before the open; useful when started late)
+    - cron: "40 13 * * 1-5"   # exit
+    - cron: "40 15 * * 1-5"   # exit backup
+    - cron: "40 17 * * 1-5"   # exit backup (deadline 15:48 ET = 19:48 UTC summer / 20:48 winter)
+    - cron: "45 21 * * 1-5"   # report: reconcile fills + dashboard snapshot
   workflow_dispatch:
     inputs:
       step: { description: "enter | exit | report", required: true, default: report }
@@ -22,20 +30,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - name: Pick step from the clock (or manual input)
+      - name: Pick step from the schedule that fired (or manual input), never from the clock
         id: pick
+        env:
+          INPUT_STEP: ${{ github.event.inputs.step }}
+          CRON: ${{ github.event.schedule }}
         run: |
-          if [ -n "${{ github.event.inputs.step }}" ]; then echo "step=${{ github.event.inputs.step }}" >> $GITHUB_OUTPUT; exit 0; fi
-          H=$(date -u +%H)
-          if [ "$H" -lt 15 ]; then echo "step=enter" >> $GITHUB_OUTPUT
-          elif [ "$H" -lt 21 ]; then echo "step=exit" >> $GITHUB_OUTPUT
-          else echo "step=report" >> $GITHUB_OUTPUT; fi
+          case "${INPUT_STEP:-$CRON}" in
+            enter|"10 5 * * 1-5"|"10 8 * * 1-5"|"10 11 * * 1-5") step=enter ;;
+            exit|"40 10 * * 1-5"|"40 13 * * 1-5"|"40 15 * * 1-5"|"40 17 * * 1-5") step=exit ;;
+            report|"45 21 * * 1-5") step=report ;;
+            *) echo "unknown step/schedule: ${INPUT_STEP:-$CRON}"; exit 1 ;;
+          esac
+          echo "step=$step" >> "$GITHUB_OUTPUT"
       - name: Install (only the enter step needs the full model stack)
         run: |
           if [ "${{ steps.pick.outputs.step }}" = "enter" ]; then pip install -r requirements.txt; else pip install pandas pyarrow requests; fi
       - name: Fresh predictions for today (enter only)
         if: steps.pick.outputs.step == 'enter'
-        run: python -m backend.export_static --daily
+        run: python -m backend.export_static --daily --no-retrain   # daily.yml owns retraining
       - run: python -m pipeline.paper ${{ steps.pick.outputs.step }}
       - run: python -m pipeline.paper report
         if: steps.pick.outputs.step != 'report'
