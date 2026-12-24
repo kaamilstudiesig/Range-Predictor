@@ -1,0 +1,30 @@
+{
+ "dev": {
+  "start": "2021-01-04",
+  "end": "2023-12-29",
+  "n": 22590,
+  "days": 753,
+  "accuracy": 0.6223,
+  "always_same_answer": 0.5083,
+  "repeat_today": 0.5782,
+  "t_vs_best_baseline": 9.1,
+  "sure_accuracy": 0.7541,
+  "sure_share": 0.2154,
+  "size_error": 0.00696,
+  "size_error_20d_median": 0.00744
+ },
+ "unseen": {
+  "start": "2024-01-02",
+  "end": "2026-12-22",
+  "n": 22410,
+  "days": 747,
+  "accuracy": 0.5919,
+  "always_same_answer": 0.5003,
+  "repeat_today": 0.5534,
+  "t_vs_best_baseline": 8.5,
+  "sure_accuracy": 0.7498,
+  "sure_share": 0.1534,
+  "size_error": 0.00711,
+  "size_error_20d_median": 0.00761
+ }
+}

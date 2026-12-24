@@ -75,6 +75,16 @@ export type Paper = {
   equity_curve: { date: string; equity: number }[];
   rule: string;
 };
+type RangeTest = {
+  start: string; end: string; n: number; days: number; accuracy: number; always_same_answer: number;
+  repeat_today: number; sure_accuracy: number; sure_share: number;
+};
+export type RangeCall = { ticker: string; p_wide: number; wide: boolean; expected_pct: number; usual_pct: number; close: number };
+export type RangeForecast = {
+  asof: string; generated_at: string; test: { dev: RangeTest; unseen: RangeTest } | null;
+  live: { n: number; days: number; accuracy: number | null; always_wide: number | null };
+  calls: RangeCall[];
+};
 export type WalkForwardRow = Prediction & { ticker: string; ret: number | null };
 
 export const isStatic = process.env.NEXT_PUBLIC_STATIC === "1";
@@ -188,6 +198,7 @@ export const api = {
   versions: () => isStatic ? snapshot<ModelVersion[]>("versions") : request<ModelVersion[]>("/models/versions"),
   strategy: () => isMock ? Promise.resolve(mock.strategy) : snapshot<Strategy>("strategy", { optional: true }),
   paper: () => isMock ? Promise.resolve(mock.paper) : snapshot<Paper>("paper", { origin: isStatic ? "" : base }),
+  range: () => snapshot<RangeForecast>("range"),
   runLive: async (job: LiveJob) => {
     if (isStatic) throw new Error("Runs daily via GitHub Actions");
     return request<LiveResult>(`/live/run/${job}`, {});
