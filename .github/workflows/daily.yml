@@ -27,7 +27,7 @@ jobs:
         env: { LIVE_SCHEDULER: "0", OMP_NUM_THREADS: "4" }
         run: |
           python -m pipeline.fetch_prices || echo "price refresh failed, using saved bars"
-          python -m backend.export_static --daily
+          python -m backend.export_static --daily --no-retrain   # the score job retrains when due (5 new days or Friday)
           python -m pine.export || echo "pine export failed"
           python -m pipeline.export_csv || echo "csv export failed"
       - name: Commit results

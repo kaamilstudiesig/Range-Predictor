@@ -10,6 +10,10 @@ import xgboost as xgb
 from pipeline.features import FEATURE_SETS
 
 LIVE_NEWS_TREES = 120
+# Platt scaling (slope, intercept on the log-odds) for the 120-tree price_news model. Fitted once on its 2021-2023
+# walk-forward predictions (pipeline/calibrate.py); 2024+ was only used to check it. The raw trees are about
+# 3x overconfident, and their "down" calls were wrong more often than right (46% hit in 2024-2026).
+LIVE_CALIBRATION = (0.355, 0.0283)
 
 PARAMS = dict(
     n_estimators=300, max_depth=3, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
@@ -34,12 +38,33 @@ class DirectionModel:
         self.clf.fit(self._X(d), d["target_up"].astype(int))
         return self
 
-    def predict_proba(self, df: pd.DataFrame) -> np.ndarray:
+    def calibrate(self, slope: float, intercept: float) -> "DirectionModel":
+        """Stored inside the booster, so it survives save/load. Models saved without it stay uncalibrated."""
+        self.clf.get_booster().set_attr(cal_slope=repr(float(slope)), cal_intercept=repr(float(intercept)))
+        return self
+
+    @property
+    def calibration(self) -> tuple[float, float]:
+        b = self.clf.get_booster()
+        return float(b.attr("cal_slope") or 1.0), float(b.attr("cal_intercept") or 0.0)
+
+    def predict_raw(self, df: pd.DataFrame) -> np.ndarray:
+        """Uncalibrated tree output. The high-confidence trading rule is defined on this scale."""
         return self.clf.predict_proba(self._X(df))[:, 1]
+
+    def predict_proba(self, df: pd.DataFrame) -> np.ndarray:
+        raw, (slope, intercept) = self.predict_raw(df), self.calibration
+        if (slope, intercept) == (1.0, 0.0):
+            return raw
+        raw = raw.astype(float)
+        return 1 / (1 + np.exp(-(slope * np.log(raw / (1 - raw)) + intercept)))
 
     def contributions(self, df: pd.DataFrame) -> pd.DataFrame:
         dm = xgb.DMatrix(self._X(df), feature_names=self.features)
         c = self.clf.get_booster().predict(dm, pred_contribs=True)
+        slope, intercept = self.calibration
+        c = c * slope
+        c[:, -1] += intercept
         return pd.DataFrame(c, columns=self.features + ["bias"], index=df.index)
 
     def importance(self) -> list[dict]:

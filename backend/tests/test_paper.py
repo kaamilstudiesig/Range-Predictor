@@ -93,3 +93,12 @@ def test_every_cron_maps_to_a_step():
     crons = [c["cron"] for c in wf["on"]["schedule"]]
     assert len(crons) == pick.count("* * 1-5\"")
     assert all(f'"{c}"' in pick for c in crons)
+
+
+def test_trading_rule_uses_raw_score(broker):
+    path = paper.SNAP / "today.json"
+    path.write_text(json.dumps({"target_date": DAY, "predictions": [
+        {"ticker": "AAPL", "p_up": 0.45, "p_raw": 0.3}, {"ticker": "MSFT", "p_up": 0.7, "p_raw": 0.55}]}))
+    broker.at("01:00")
+    paper.enter()
+    assert [(o["symbol"], o["side"]) for o in broker.orders] == [("AAPL", "sell")]

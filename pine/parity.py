@@ -66,7 +66,7 @@ def _independent_features(prices, macro):
     return pd.DataFrame(features, index=prices.index).replace([np.inf, -np.inf], np.nan)
 
 
-def check(model, trees, base_margin, rows, ticker):
+def check(model, trees, base_margin, rows, ticker, calibration=(1.0, 0.0)):
     prices = pd.read_parquet(DATA / "prices.parquet", filters=[("ticker", "==", ticker)]).set_index("date").sort_index()
     macro = pd.read_parquet(DATA / "macro.parquet").set_index("date").sort_index()
     reference = rows[rows.ticker.eq(ticker)].set_index("date").sort_index().tail(3).copy()
@@ -81,7 +81,7 @@ def check(model, trees, base_margin, rows, ticker):
     samples = []
     for (date, row), oracle in zip(actual.iterrows(), expected):
         margin = base_margin + sum(_run_tree(tree, row) for tree in trees)
-        p_up = 1 / (1 + math.exp(-margin))
+        p_up = 1 / (1 + math.exp(-(calibration[0] * margin + calibration[1])))
         diff = abs(p_up - float(oracle))
         assert diff < 1e-6, f"{ticker} {date.date()} probability mismatch: {diff}"
         err = (row[model.features] - reference.loc[date, model.features]).abs().max()

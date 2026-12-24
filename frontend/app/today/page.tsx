@@ -36,7 +36,7 @@ export default function TodayPage() {
     finally { setPending(false); }
   };
   const threshold = confidenceThreshold(metrics.data);
-  const rows = (result?.predictions ?? []).filter(({ p_up }) => !high || isHighConfidence(p_up, threshold)).sort((a, b) => {
+  const rows = (result?.predictions ?? []).filter(({ p_up, p_raw }) => !high || isHighConfidence(p_raw ?? p_up, threshold)).sort((a, b) => {
     const comparison = sort.key === "ticker" ? a.ticker.localeCompare(b.ticker)
       : sort.key === "direction" ? a.direction.localeCompare(b.direction)
       : sort.key === "probability" ? a.p_up - b.p_up

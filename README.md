@@ -15,6 +15,9 @@ Next-day direction calls for 30 US large caps from **news + price + macro**, wit
 ## Results (out of sample, 10 bp round-trip costs)
 - All calls ≈ always-up baseline (51%).
 - High-confidence news calls (threshold fixed on 2021–2022): 67.9% hit, Sharpe 1.43 in 2023 — promising, not yet significant.
+- The same rule on 2024–2026: 55.4% hit vs 51.1% always-up on the same calls, over 41 distinct days — much weaker than 2023.
+- Live model calibration (`python -m pipeline.calibrate`, fitted on 2021–2023 only): 2024–2026 accuracy 50.5% → 52.2%,
+  vs 52.3% for always-up. It removes harmful "down" calls; it does not beat always-up.
 - Price-only quant/candle strategies on 107 large caps: no edge after costs (see `pipeline/research.py`).
 - Unseen-period test (May–Nov 2026, Alpaca news): see the Strategy page.
 

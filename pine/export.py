@@ -58,7 +58,7 @@ def _model_parts(model):
     trees = [json.loads(tree) for tree in booster.get_dump(dump_format="json")]
     config = json.loads(booster.save_config())
     score = float(config["learner"]["learner_model_param"]["base_score"].strip("[]"))
-    return trees, math.log(score / (1 - score))
+    return trees, math.log(score / (1 - score)), getattr(model, "calibration", (1.0, 0.0))
 
 
 PINE_HEADER = """//@version=6
@@ -118,19 +118,17 @@ f_rel_spy_5 = f_ret_5 - f_spy_ret_5
 
 SIGNALS = """
 // ---- BUY / SELL signals + next-day range -------------------------------------------------------
-// Signals fire only on CLOSED bars when the model is confident: |P(up) - 0.5| >= threshold.
+// Signals fire only on CLOSED bars when the model is confident: |raw score - 0.5| >= threshold.
 // Default threshold = 90th percentile of confidence on 2021-2022 walk-forward predictions (fixed in advance;
 // same rule as the paper trader). Range = close +/- k x ATR(14): the typical next-day move, NOT a forecast
 // of direction. TP/SL lines are a display aid (+/- k x ATR); the tested rule is enter next open, exit at close.
-confThr   = input.float(__THR__, "Confidence threshold |P(up)-0.5|", minval=0.0, maxval=0.5, step=0.005)
+confThr   = input.float(__THR__, "Confidence threshold |raw score-0.5|", minval=0.0, maxval=0.5, step=0.005)
 atrLen    = input.int(14, "ATR length", minval=1)
 rangeMult = input.float(1.0, "Range / target (x ATR)", minval=0.1, step=0.25)
 showRange = input.bool(true, "Show next-day range band on price")
 atrV   = ta.atr(atrLen)
-buySig  = barstate.isconfirmed and p >= 0.5 + confThr
-sellSig = barstate.isconfirmed and p <= 0.5 - confThr
-hline(0.5 + confThr, "BUY level", color.new(color.teal, 40), hline.style_dotted)
-hline(0.5 - confThr, "SELL level", color.new(color.red, 40), hline.style_dotted)
+buySig  = barstate.isconfirmed and pRaw >= 0.5 + confThr
+sellSig = barstate.isconfirmed and pRaw <= 0.5 - confThr
 hiR = close + rangeMult * atrV
 loR = close - rangeMult * atrV
 pHi = plot(showRange ? hiR : na, "Range high (+ATR)", color.new(color.gray, 55), 1, force_overlay=true)
@@ -144,7 +142,7 @@ if buySig or sellSig
     slPx = close - dir * rangeMult * atrV
     line.new(bar_index, tpPx, bar_index + 1, tpPx, color=color.teal, width=2, force_overlay=true)
     line.new(bar_index, slPx, bar_index + 1, slPx, color=color.red, width=2, style=line.style_dashed, force_overlay=true)
-    label.new(bar_index, buySig ? low - atrV * 0.6 : high + atrV * 0.6, (buySig ? "BUY " : "SELL ") + str.tostring(p, "0.00") + " · TP " + str.tostring(tpPx, format.mintick) + "  SL " + str.tostring(slPx, format.mintick), style=buySig ? label.style_label_up : label.style_label_down, color=buySig ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.tiny, force_overlay=true)
+    label.new(bar_index, buySig ? low - atrV * 0.6 : high + atrV * 0.6, (buySig ? "BUY " : "SELL ") + str.tostring(pRaw, "0.00") + " · TP " + str.tostring(tpPx, format.mintick) + "  SL " + str.tostring(slPx, format.mintick), style=buySig ? label.style_label_up : label.style_label_down, color=buySig ? color.new(color.teal, 10) : color.new(color.red, 10), textcolor=color.white, size=size.tiny, force_overlay=true)
 alertcondition(buySig, "MSL BUY", "Market Signal Lab: BUY signal (P(up) above threshold)")
 alertcondition(sellSig, "MSL SELL", "Market Signal Lab: SELL signal (P(up) below threshold)")
 """
@@ -159,7 +157,8 @@ def _confidence_threshold() -> float:
         return 0.149
 
 
-def to_pine(trees: list[dict], base_margin: float, news: dict, manifest: dict) -> str:
+def to_pine(trees: list[dict], base_margin: float, news: dict, manifest: dict,
+            calibration: tuple[float, float] = (1.0, 0.0)) -> str:
     ticker = manifest["ticker"]
     guard = "" if ticker is None else f'if syminfo.ticker != "{ticker}"\n    runtime.error("Use the {ticker} chart")'
     out = [PINE_HEADER.format(**manifest, **TV, ticker_guard=guard)]
@@ -186,7 +185,8 @@ def to_pine(trees: list[dict], base_margin: float, news: dict, manifest: dict) -
     out.append(f"float margin = {base_margin!r}")
     out.extend(f"margin += {name}()" for name in function_names)
     out.extend([
-        "p = 1 / (1 + math.exp(-margin))",
+        "pRaw = 1 / (1 + math.exp(-margin))   // uncalibrated score: the BUY/SELL rule uses this",
+        f"p = 1 / (1 + math.exp(-({calibration[0]!r} * margin + {calibration[1]!r})))   // calibrated P(up)",
         'plot(barstate.isconfirmed ? p : na, "P(up)", p >= 0.5 ? color.teal : color.red, 2)',
         'hline(0.5, "50%", color.gray, hline.style_dashed)',
     ])
@@ -200,7 +200,7 @@ def render(model, rows: pd.DataFrame, version: str, ticker: str | None, source: 
     if ticker:
         latest = latest.loc[[ticker]]
     news = latest[NEWS_FEATURES].fillna(0.0).astype(float).to_dict("index")
-    trees, base_margin = _model_parts(model)
+    trees, base_margin, calibration = _model_parts(model)
     manifest = {
         "model_version": version, "asof": asof.strftime("%Y-%m-%d"), "n_trees": len(trees),
         "ticker": ticker, "features": model.features, "news_source": source, "tv_symbols": TV,
@@ -208,8 +208,8 @@ def render(model, rows: pd.DataFrame, version: str, ticker: str | None, source: 
     }
     if verify:
         from pine.parity import check
-        manifest["parity"] = check(model, trees, base_margin, rows, ticker or "AAPL")
-    code = to_pine(trees, base_margin, news, manifest)
+        manifest["parity"] = check(model, trees, base_margin, rows, ticker or "AAPL", calibration)
+    code = to_pine(trees, base_margin, news, manifest, calibration)
     manifest["code_chars"] = len(code)
     return {"code": code, "manifest": manifest}
 

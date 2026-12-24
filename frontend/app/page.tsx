@@ -29,7 +29,7 @@ export default function Overview() {
   const difference = Math.abs(points).toFixed(1);
   const baselineGap = data && best ? (data.models.price_news.accuracy - data.baselines[best]) * 100 : undefined;
   const latest = useToday();
-  const probabilities = new Map(latest?.predictions.map(({ ticker, p_up }) => [ticker, p_up]));
+  const probabilities = new Map(latest?.predictions.map(({ ticker, p_up, p_raw }) => [ticker, p_raw ?? p_up]));
   const threshold = confidenceThreshold(data);
   const quotes = universe.data?.filter(({ ticker }) => {
     const probability = probabilities.get(ticker);

@@ -27,7 +27,7 @@ export type Today = {
   asof: string; target_date: string; model: Model;
   data_source?: "saved" | "yfinance"; news_training_source?: string; model_version?: string;
   predictions: {
-    ticker: string; p_up: number; direction: "up" | "down";
+    ticker: string; p_up: number; p_raw?: number; direction: "up" | "down";
     drivers: { feature: string; contribution: number }[];
     news: { title: string; category: string | null; sentiment: Sentiment | null; published: string }[];
   }[];

@@ -210,6 +210,7 @@ def predict_today(state, tickers: list[str] | None, use_cache: bool = True) -> d
     model = state.models[model_name]
     asof, today_rows, news, source = prediction_inputs(state, tickers, refresh=True)
     p = model.predict_proba(today_rows)
+    raw = model.predict_raw(today_rows) if hasattr(model, "predict_raw") else p     # scale used by the trading rule
     contrib = model.contributions(today_rows).drop(columns=["bias"], errors="ignore")
     preds = []
     for i, r in today_rows.iterrows():
@@ -217,7 +218,7 @@ def predict_today(state, tickers: list[str] | None, use_cache: bool = True) -> d
         top = c.reindex(c.abs().sort_values(ascending=False).index)[:5]
         tn = news[news.ticker == r.ticker].sort_values("ts", ascending=False).head(5)
         preds.append({
-            "ticker": r.ticker, "p_up": round(float(p[i]), 4), "direction": "up" if p[i] >= 0.5 else "down",
+            "ticker": r.ticker, "p_up": round(float(p[i]), 4), "p_raw": round(float(raw[i]), 4), "direction": "up" if p[i] >= 0.5 else "down",
             "drivers": [{"feature": f, "contribution": round(float(v), 4)} for f, v in top.items()],
             "news": [{"title": n.title, "category": n.category if pd.notna(n.cat_conf) else None,
                       "sentiment": int(n.sentiment) if pd.notna(n.cat_conf) else None,

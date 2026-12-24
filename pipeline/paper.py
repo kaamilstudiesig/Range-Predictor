@@ -6,7 +6,7 @@ Schedule (GitHub Actions, see .github/workflows/paper.yml):
   after close            : `report`- reconcile fills -> data/live/paper_trades.csv, snapshot JSON for the dashboard
 Idempotent: client_order_id = rp-<date>-<ticker>-<leg>, so re-runs never double-trade. Each step has several slots because
 GitHub starts scheduled runs hours late; the first run inside the window does the work.
-Rule: trade only calls with |p_up - 0.5| >= metrics.confidence.threshold (fixed on 2021-2022). Equal weight,
+Rule: trade only calls with |raw score - 0.5| >= metrics.confidence.threshold (fixed on 2021-2022). Equal weight,
 <= 10% of equity per name, gross <= 100%. Not investment advice; paper only.
 """
 from __future__ import annotations
@@ -93,7 +93,9 @@ def enter() -> None:
     if today_json.get("target_date") != today:
         print(f"snapshot targets {today_json.get('target_date')}, not {today} - stale, skipping")
         return
-    calls = [c for c in today_json["predictions"] if abs(c["p_up"] - 0.5) >= thr]
+    # threshold is defined on the uncalibrated score (older snapshots only have p_up, which was uncalibrated)
+    calls = [{**c, "p_up": c.get("p_raw", c["p_up"])} for c in today_json["predictions"]]
+    calls = [c for c in calls if abs(c["p_up"] - 0.5) >= thr]
     print(f"{len(calls)} high-confidence calls (thr {thr}) for {today}; market open={clock['is_open']}")
     if not calls:
         return

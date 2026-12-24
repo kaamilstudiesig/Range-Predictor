@@ -14,7 +14,7 @@ from sklearn.metrics import roc_auc_score
 
 from pipeline.config import DATA, LABELS, MODELS, completed_through
 from pipeline.features import FEATURE_SETS, build_features, load_frames
-from pipeline.model import DirectionModel, LIVE_NEWS_TREES, walk_forward
+from pipeline.model import DirectionModel, LIVE_CALIBRATION, LIVE_NEWS_TREES, walk_forward
 
 WF_START, WF_END, RETRAIN_EVERY = "2021-01-01", "2023-12-29", 21
 
@@ -84,7 +84,7 @@ def main(require_news: bool = False):
     known = df[df["target_up"].notna()]
     finals = {
         "price": DirectionModel("price").fit(known),
-        "price_news": DirectionModel("price_news", n_estimators=LIVE_NEWS_TREES).fit(known),
+        "price_news": DirectionModel("price_news", n_estimators=LIVE_NEWS_TREES).fit(known).calibrate(*LIVE_CALIBRATION),
     }
     for fs, m in finals.items():
         m.save(MODELS / f"xgb_{fs}.json")

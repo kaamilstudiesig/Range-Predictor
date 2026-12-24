@@ -211,7 +211,7 @@ def _next_version() -> int:
 
 def job_retrain(state: AppState) -> tuple[AppState, str]:
     from pine.export import render, write_export
-    from pipeline.model import LIVE_NEWS_TREES
+    from pipeline.model import LIVE_CALIBRATION, LIVE_NEWS_TREES
 
     t0 = time.time()
     fmod, mmod = state.fmod, state.mmod
@@ -229,6 +229,8 @@ def job_retrain(state: AppState) -> tuple[AppState, str]:
     for fs in MODEL_SETS:
         m = mmod.DirectionModel(fs, n_estimators=LIVE_NEWS_TREES) if fs == "price_news" else make_model(mmod, fs)
         m.fit(known)
+        if fs == "price_news":
+            m.calibrate(*LIVE_CALIBRATION)
         m.save(tmpdir / f"xgb_{fs}.json")
         models[fs] = m
     feat_lists = {fs: list(getattr(m, "features", state.feature_lists.get(fs, []))) for fs, m in models.items()}
