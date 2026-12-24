@@ -81,14 +81,16 @@ if newsOn
             f_has_news := 1.0
             f_n_news := 10.0
             f_n_news_5d := 10.0
-            f_sent_mean := 0.17002663612365723
-            f_sent_sum := 1.7002663612365723
-            f_sent_sum_5d := 1.7002663612365723
-            f_sent_mean_5d := 0.17002663612365723
-            f_cat_analyst := 5.0
-            f_cat_other := 5.0
-            f_cat_analyst_5d := 5.0
-            f_cat_other_5d := 5.0
+            f_sent_mean := 0.38031283020973206
+            f_sent_sum := 3.8031283020973206
+            f_sent_sum_5d := 3.8031283020973206
+            f_sent_mean_5d := 0.38031283020973206
+            f_cat_analyst := 3.0
+            f_cat_product_market := 1.0
+            f_cat_other := 6.0
+            f_cat_analyst_5d := 3.0
+            f_cat_product_market_5d := 1.0
+            f_cat_other_5d := 6.0
 
 trees_0() =>
     float s = 0.0
