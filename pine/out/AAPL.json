@@ -51,7 +51,7 @@
     "cat_macro_sector_5d",
     "cat_other_5d"
   ],
-  "news_source": "saved",
+  "news_source": "yfinance",
   "tv_symbols": {
     "spy": "AMEX:SPY",
     "vix": "CBOE:VIX",
@@ -60,6 +60,6 @@
     "dxy": "TVC:DXY",
     "gold": "COMEX:GC1!"
   },
-  "p_up": 0.5177999494387145,
-  "code_chars": 94923
+  "p_up": 0.516027403172828,
+  "code_chars": 95395
 }
