@@ -81,10 +81,10 @@ if newsOn
             f_has_news := 1.0
             f_n_news := 10.0
             f_n_news_5d := 10.0
-            f_sent_mean := 0.2714552015066147
-            f_sent_sum := 2.714552015066147
-            f_sent_sum_5d := 2.714552015066147
-            f_sent_mean_5d := 0.2714552015066147
+            f_sent_mean := 0.4352542906999588
+            f_sent_sum := 4.352542906999588
+            f_sent_sum_5d := 4.352542906999588
+            f_sent_mean_5d := 0.4352542906999588
             f_cat_earnings := 1.0
             f_cat_analyst := 3.0
             f_cat_product_market := 1.0
