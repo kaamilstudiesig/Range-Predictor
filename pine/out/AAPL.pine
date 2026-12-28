@@ -1,7 +1,7 @@
 //@version=6
 // Market Signal Lab v118. Generated from the saved Python XGBoost model.
 // 120 trees. Input bars use the chart's adjustment setting.
-// News snapshot for 2026-12-24 (yfinance). Other sessions use zero news features.
+// News snapshot for 2026-12-28 (yfinance). Other sessions use zero news features.
 indicator("Market Signal Lab v118", shorttitle="MSL v118", overlay=false, precision=6, max_labels_count=300, max_lines_count=500)
 
 if not timeframe.isdaily or timeframe.multiplier != 1
@@ -51,7 +51,7 @@ f_spy_ret_1 = spy / spy[1] - 1
 f_spy_ret_5 = spy / spy[5] - 1
 f_rel_spy_5 = f_ret_5 - f_spy_ret_5
 
-newsOn = year == 2026 and month == 12 and dayofmonth == 24
+newsOn = year == 2026 and month == 12 and dayofmonth == 28
 float f_has_news = 0.0
 float f_n_news = 0.0
 float f_n_news_5d = 0.0
@@ -81,17 +81,15 @@ if newsOn
             f_has_news := 1.0
             f_n_news := 10.0
             f_n_news_5d := 10.0
-            f_sent_mean := 0.4352542906999588
-            f_sent_sum := 4.352542906999588
-            f_sent_sum_5d := 4.352542906999588
-            f_sent_mean_5d := 0.4352542906999588
-            f_cat_earnings := 1.0
-            f_cat_analyst := 3.0
-            f_cat_product_market := 1.0
+            f_sent_mean := 0.27706692814826966
+            f_sent_sum := 2.7706692814826965
+            f_sent_sum_5d := 2.7706692814826965
+            f_sent_mean_5d := 0.27706692814826966
+            f_cat_analyst := 4.0
+            f_cat_corporate := 1.0
             f_cat_other := 5.0
-            f_cat_earnings_5d := 1.0
-            f_cat_analyst_5d := 3.0
-            f_cat_product_market_5d := 1.0
+            f_cat_analyst_5d := 4.0
+            f_cat_corporate_5d := 1.0
             f_cat_other_5d := 5.0
 
 trees_0() =>
