@@ -1,13 +1,13 @@
 {
  "last_run": {
   "score": {
-   "at": "2027-01-01T11:35:29-05:00",
+   "at": "2027-01-01T13:51:10-05:00",
    "ok": true,
    "msg": "prices through 2026-12-31; scored 690 rows (23 days), pending 30, live acc 0.433; no retrain (only 0 new scored days)",
    "date": "2027-01-01"
   },
   "morning": {
-   "at": "2027-01-01T11:35:43-05:00",
+   "at": "2027-01-01T13:51:22-05:00",
    "ok": true,
    "msg": "already predicted for 2027-01-01 (30 rows)",
    "date": "2027-01-01"
