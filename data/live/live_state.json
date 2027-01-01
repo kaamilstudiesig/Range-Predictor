@@ -1,15 +1,15 @@
 {
  "last_run": {
   "score": {
-   "at": "2026-12-31T15:10:47-05:00",
+   "at": "2026-12-31T21:04:43-05:00",
    "ok": true,
-   "msg": "prices through 2026-12-31; scored 660 rows (22 days), pending 30, live acc 0.420; no retrain (only 3 new scored days)",
+   "msg": "prices through 2026-12-31; scored 690 rows (23 days), pending 0, live acc 0.436; no retrain (only 4 new scored days)",
    "date": "2026-12-31"
   },
   "morning": {
-   "at": "2026-12-31T15:10:58-05:00",
+   "at": "2026-12-31T21:04:44-05:00",
    "ok": true,
-   "msg": "already predicted for 2026-12-31 (30 rows)",
+   "msg": "predicted 30 tickers for 2027-01-01 (asof 2026-12-31, v118)",
    "date": "2026-12-31"
   },
   "retrain": {
